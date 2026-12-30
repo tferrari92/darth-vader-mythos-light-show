@@ -1,0 +1,377 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 1500" role="img" aria-labelledby="ti">
+<title id="ti">Esquema eléctrico de Darth Vader Mythos Light Show</title>
+<style>
+text{font-family:Helvetica,Arial,sans-serif;font-size:14px;fill:#222}
+.r{font-weight:700;fill:#8a1c1c}.n{font-size:13px;font-weight:600;fill:#123c69}.big{font-size:20px;font-weight:700}
+.w,.s,.p{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.w{stroke:#1c6b34;stroke-width:1.8}.s{stroke:#222;stroke-width:1.6}.p{stroke:#222;stroke-width:2.4}
+.b{stroke:#222;stroke-width:2;fill:#fffbea}.l{stroke:#123c69;stroke-width:1.4;fill:#eaf2fb}.z{stroke:#999;stroke-width:1.4;fill:none;stroke-dasharray:9 6}
+.f{fill:#222;stroke:#222;stroke-width:1.6}.d{fill:#1c6b34}
+</style>
+<rect width="2000" height="1500" fill="#fff"/><rect class="s" x="20" y="20" width="1960" height="1460"/>
+<text class="big" x="45" y="58" text-anchor="start">Darth Vader Mythos Light Show: esquema eléctrico</text>
+<text class="v" x="45" y="80" text-anchor="start">Mismo nombre = mismo cable. Línea de trazos = a confirmar.</text>
+<rect class="b" x="150" y="170" width="220" height="420"/>
+<text class="v" x="150" y="160" text-anchor="start"><tspan class="r">U1</tspan>  Arduino Uno</text>
+<text class="v" x="260" y="390" text-anchor="middle">ATmega328P, 5 V</text>
+<polyline class="w" points="110,230 150,230"/>
+<text class="n" x="158" y="234" text-anchor="start">5V</text>
+<polyline class="w" points="110,230 110,218"/>
+<path class="s" d="M103,220 L110,208 L117,220"/>
+<text class="n" x="110" y="202" text-anchor="middle">+5V</text>
+<polyline class="w" points="110,550 150,550"/>
+<text class="n" x="158" y="554" text-anchor="start">GND</text>
+<polyline class="w" points="110,550 110,562"/>
+<polyline class="w" points="98,562 122,562"/>
+<polyline class="w" points="102.5,567 117.5,567"/>
+<polyline class="w" points="107,572 113,572"/>
+<polyline class="w" points="370,200 410,200"/>
+<text class="n" x="362" y="204" text-anchor="end">SDA (A4)</text>
+<path class="l" d="M410,200 l8,-10 h38.599999999999994 v20 h-38.599999999999994 Z"/>
+<text class="n" x="437.3" y="204.5" text-anchor="middle">SDA</text>
+<polyline class="w" points="370,235 410,235"/>
+<text class="n" x="362" y="239" text-anchor="end">SCL (A5)</text>
+<path class="l" d="M410,235 l8,-10 h38.599999999999994 v20 h-38.599999999999994 Z"/>
+<text class="n" x="437.3" y="239.5" text-anchor="middle">SCL</text>
+<polyline class="w" points="370,285 410,285"/>
+<text class="n" x="362" y="289" text-anchor="end">D13</text>
+<path class="l" d="M410,285 l8,-10 h30.4 v20 h-30.4 Z"/>
+<text class="n" x="433.2" y="289.5" text-anchor="middle">IR</text>
+<polyline class="w" points="370,325 410,325"/>
+<text class="n" x="362" y="329" text-anchor="end">D3 (RX)</text>
+<path class="l" d="M410,325 l8,-10 h63.199999999999996 v20 h-63.199999999999996 Z"/>
+<text class="n" x="449.6" y="329.5" text-anchor="middle">MP3_TX</text>
+<polyline class="w" points="370,365 410,365"/>
+<text class="n" x="362" y="369" text-anchor="end">D11 (TX)</text>
+<path class="l" d="M410,365 l8,-10 h63.199999999999996 v20 h-63.199999999999996 Z"/>
+<text class="n" x="449.6" y="369.5" text-anchor="middle">MP3_RX</text>
+<polyline class="w" points="370,415 410,415"/>
+<text class="n" x="362" y="419" text-anchor="end">D9 ~</text>
+<path class="l" d="M410,415 l8,-10 h55.0 v20 h-55.0 Z"/>
+<text class="n" x="445.5" y="419.5" text-anchor="middle">FAN_A</text>
+<polyline class="w" points="370,450 410,450"/>
+<text class="n" x="362" y="454" text-anchor="end">D10 ~</text>
+<path class="l" d="M410,450 l8,-10 h55.0 v20 h-55.0 Z"/>
+<text class="n" x="445.5" y="454.5" text-anchor="middle">FAN_B</text>
+<polyline class="w" points="370,500 410,500"/>
+<text class="n" x="362" y="504" text-anchor="end">D7</text>
+<path class="l" d="M410,500 l8,-10 h38.599999999999994 v20 h-38.599999999999994 Z"/>
+<text class="n" x="437.3" y="504.5" text-anchor="middle">HUM</text>
+<polyline class="w" points="370,540 410,540"/>
+<text class="n" x="362" y="544" text-anchor="end">D8</text>
+<path class="l" d="M410,540 l8,-10 h55.0 v20 h-55.0 Z"/>
+<text class="n" x="445.5" y="544.5" text-anchor="middle">SABLE</text>
+<rect class="b" x="680" y="170" width="200" height="300"/>
+<text class="v" x="680" y="160" text-anchor="start"><tspan class="r">U2</tspan>  PCA9685, I²C 0x40</text>
+<polyline class="w" points="640,200 680,200"/>
+<text class="n" x="688" y="204" text-anchor="start">SDA</text>
+<path class="l" d="M640,200 l-8,-10 h-38.599999999999994 v20 h38.599999999999994 Z"/>
+<text class="n" x="612.7" y="204.5" text-anchor="middle">SDA</text>
+<polyline class="w" points="640,235 680,235"/>
+<text class="n" x="688" y="239" text-anchor="start">SCL</text>
+<path class="l" d="M640,235 l-8,-10 h-38.599999999999994 v20 h38.599999999999994 Z"/>
+<text class="n" x="612.7" y="239.5" text-anchor="middle">SCL</text>
+<polyline class="w" points="640,310 680,310"/>
+<text class="n" x="688" y="314" text-anchor="start">VCC</text>
+<polyline class="w" points="640,310 640,298"/>
+<path class="s" d="M633,300 L640,288 L647,300"/>
+<text class="n" x="640" y="282" text-anchor="middle">+5V</text>
+<polyline class="w" points="640,400 680,400"/>
+<text class="n" x="688" y="404" text-anchor="start">GND</text>
+<polyline class="w" points="640,400 640,412"/>
+<polyline class="w" points="628,412 652,412"/>
+<polyline class="w" points="632.5,417 647.5,417"/>
+<polyline class="w" points="637,422 643,422"/>
+<text class="v" x="688" y="444" text-anchor="start">V+, OE: sin conectar</text>
+<text class="n" x="872" y="204" text-anchor="end">CH0–CH3</text>
+<text class="n" x="872" y="264" text-anchor="end">CH4–CH7</text>
+<text class="n" x="872" y="324" text-anchor="end">CH8–CH11</text>
+<text class="n" x="872" y="384" text-anchor="end">CH12–CH15</text>
+<polyline class="w" points="880,200 930,200"/>
+<path class="s" d="M900,208 L910,192"/>
+<text class="v" x="912" y="190" text-anchor="start">4</text>
+<text class="v" x="938" y="204" text-anchor="start">LA1 adelante izquierda</text>
+<polyline class="w" points="880,260 930,260"/>
+<path class="s" d="M900,268 L910,252"/>
+<text class="v" x="912" y="250" text-anchor="start">4</text>
+<text class="v" x="938" y="264" text-anchor="start">LA2 atrás izquierda</text>
+<polyline class="w" points="880,320 930,320"/>
+<path class="s" d="M900,328 L910,312"/>
+<text class="v" x="912" y="310" text-anchor="start">4</text>
+<text class="v" x="938" y="324" text-anchor="start">LA3 atrás derecha</text>
+<polyline class="w" points="880,380 930,380"/>
+<path class="s" d="M900,388 L910,372"/>
+<text class="v" x="912" y="370" text-anchor="start">4</text>
+<text class="v" x="938" y="384" text-anchor="start">LA4 adelante derecha</text>
+<text class="v" x="938" y="408" text-anchor="start">En cada grupo: R, G, B, W</text>
+<rect class="z" x="1160" y="120" width="800" height="400"/>
+<text class="v" x="1180" y="148" text-anchor="start"><tspan class="r">Etapa de potencia, un canal de 16</tspan>  (a confirmar: no figura en la lista de materiales)</text>
+<path class="l" d="M1240,380 l-8,-10 h-38.599999999999994 v20 h38.599999999999994 Z"/>
+<text class="n" x="1212.7" y="384.5" text-anchor="middle">CHn</text>
+<polyline class="w" points="1240,380 1280,380"/>
+<rect class="s" x="1280" y="371" width="60" height="18"/>
+<text class="r" x="1310.0" y="365" text-anchor="middle">R1–R16</text>
+<text class="v" x="1310.0" y="405" text-anchor="middle">220 Ω</text>
+<polyline class="w" points="1340,380 1452,380"/>
+<polyline class="w" points="1390,380 1390,405"/>
+<circle class="d" cx="1390" cy="380" r="3.8"/>
+<rect class="s" x="1381" y="405" width="18" height="42"/>
+<polyline class="w" points="1390,447 1390,462"/>
+<polyline class="w" points="1390,462 1390,474"/>
+<polyline class="w" points="1378,474 1402,474"/>
+<polyline class="w" points="1382.5,479 1397.5,479"/>
+<polyline class="w" points="1387,484 1393,484"/>
+<text class="v" x="1374" y="430" text-anchor="end">10 kΩ</text>
+<path class="p" d="M1452,352 V404 M1462,348 V364 M1462,370 V386 M1462,392 V408"/>
+<polyline class="w" points="1462,356 1500,356 1500,330"/>
+<polyline class="w" points="1462,400 1500,400 1500,462"/>
+<polyline class="w" points="1462,378 1500,378 1500,400"/>
+<circle class="d" cx="1500" cy="400" r="3.8"/>
+<path class="f" d="M1464,378 l11,-6 v12 Z"/>
+<polyline class="w" points="1500,462 1500,474"/>
+<polyline class="w" points="1488,474 1512,474"/>
+<polyline class="w" points="1492.5,479 1507.5,479"/>
+<polyline class="w" points="1497,484 1503,484"/>
+<text class="r" x="1516" y="372" text-anchor="start">Q1–Q16</text>
+<text class="v" x="1516" y="390" text-anchor="start">MOSFET canal N,</text>
+<text class="v" x="1516" y="407" text-anchor="start">nivel lógico</text>
+<polyline class="w" points="1500,330 1500,270"/>
+<path class="f" d="M1486,246 H1514 L1500,270 Z"/><path class="p" d="M1485,270 H1515"/>
+<path class="s" d="M1522,250 l14,-9 m-6,0 h6 v6 M1522,262 l14,-9 m-6,0 h6 v6"/>
+<polyline class="w" points="1500,246 1500,214"/>
+<polyline class="w" points="1500,214 1500,202"/>
+<path class="s" d="M1493,204 L1500,192 L1507,204"/>
+<text class="n" x="1500" y="186" text-anchor="middle">+12V</text>
+<text class="v" x="1552" y="256" text-anchor="start">Un color de una lámpara</text>
+<text class="v" x="1552" y="273" text-anchor="start">(ánodo común; la resistencia va en la lámpara)</text>
+<text class="n" x="1700" y="372" text-anchor="start">Por qué del lado del negativo:</text>
+<text class="v" x="1700" y="392" text-anchor="start">la lámpara es de ánodo común y</text>
+<text class="v" x="1700" y="409" text-anchor="start">el firmware usa más PWM = más</text>
+<text class="v" x="1700" y="426" text-anchor="start">brillo, sin invertir.</text>
+<rect class="b" x="150" y="720" width="160" height="150"/>
+<text class="v" x="150" y="710" text-anchor="start"><tspan class="r">U3</tspan>  Receptor IR</text>
+<polyline class="w" points="310,750 350,750"/>
+<text class="n" x="302" y="754" text-anchor="end">+</text>
+<polyline class="w" points="350,750 350,738"/>
+<path class="s" d="M343,740 L350,728 L357,740"/>
+<text class="n" x="350" y="722" text-anchor="middle">+5V</text>
+<polyline class="w" points="310,795 350,795"/>
+<text class="n" x="302" y="799" text-anchor="end">S</text>
+<path class="l" d="M350,795 l8,-10 h30.4 v20 h-30.4 Z"/>
+<text class="n" x="373.2" y="799.5" text-anchor="middle">IR</text>
+<polyline class="w" points="310,840 350,840"/>
+<text class="n" x="302" y="844" text-anchor="end">−</text>
+<polyline class="w" points="350,840 350,852"/>
+<polyline class="w" points="338,852 362,852"/>
+<polyline class="w" points="342.5,857 357.5,857"/>
+<polyline class="w" points="347,862 353,862"/>
+<rect class="b" x="680" y="640" width="220" height="230"/>
+<text class="v" x="680" y="630" text-anchor="start"><tspan class="r">U4</tspan>  DY-SV5W, reproductor MP3</text>
+<polyline class="w" points="640,680 680,680"/>
+<text class="n" x="688" y="684" text-anchor="start">TXD/IO0</text>
+<path class="l" d="M640,680 l-8,-10 h-63.199999999999996 v20 h63.199999999999996 Z"/>
+<text class="n" x="600.4" y="684.5" text-anchor="middle">MP3_TX</text>
+<polyline class="w" points="680,725 650,725"/>
+<text class="n" x="688" y="729" text-anchor="start">RXD/IO1</text>
+<rect class="s" x="590" y="716" width="60" height="18"/>
+<text class="r" x="620.0" y="710" text-anchor="middle">R17</text>
+<text class="v" x="620.0" y="750" text-anchor="middle">1 kΩ (recom.)</text>
+<polyline class="w" points="590,725 560,725"/>
+<path class="l" d="M560,725 l-8,-10 h-63.199999999999996 v20 h63.199999999999996 Z"/>
+<text class="n" x="520.4" y="729.5" text-anchor="middle">MP3_RX</text>
+<polyline class="w" points="650,800 680,800"/>
+<text class="n" x="688" y="804" text-anchor="start">+5V</text>
+<polyline class="w" points="650,800 650,788"/>
+<path class="s" d="M643,790 L650,778 L657,790"/>
+<text class="n" x="650" y="772" text-anchor="middle">+5V</text>
+<polyline class="w" points="620,845 680,845"/>
+<text class="n" x="688" y="849" text-anchor="start">GND</text>
+<polyline class="w" points="620,845 620,857"/>
+<polyline class="w" points="608,857 632,857"/>
+<polyline class="w" points="612.5,862 627.5,862"/>
+<polyline class="w" points="617,867 623,867"/>
+<text class="n" x="890" y="770" text-anchor="end">CON3 = ON</text>
+<text class="n" x="890" y="788" text-anchor="end">CON1, CON2 = OFF</text>
+<polyline class="w" points="900,690 960,690"/>
+<text class="n" x="892" y="694" text-anchor="end">Auxiliar</text>
+<path class="s" d="M960,676 h14 l20,-16 v60 l-20,-16 h-14 Z"/>
+<text class="v" x="1004" y="694" text-anchor="start"><tspan class="r">LS1</tspan>  Parlante con amplificador</text>
+<rect class="b" x="1240" y="640" width="150" height="90"/>
+<text class="v" x="1240" y="630" text-anchor="start"><tspan class="r">PS1</tspan>  Fuente de 5 V</text>
+<polyline class="w" points="1390,665 1430,665"/>
+<text class="n" x="1382" y="669" text-anchor="end">+</text>
+<polyline class="w" points="1430,665 1430,653"/>
+<path class="s" d="M1423,655 L1430,643 L1437,655"/>
+<text class="n" x="1430" y="637" text-anchor="middle">+5V</text>
+<polyline class="w" points="1390,705 1430,705"/>
+<text class="n" x="1382" y="709" text-anchor="end">−</text>
+<polyline class="w" points="1430,705 1430,717"/>
+<polyline class="w" points="1418,717 1442,717"/>
+<polyline class="w" points="1422.5,722 1437.5,722"/>
+<polyline class="w" points="1427,727 1433,727"/>
+<rect class="b" x="1600" y="640" width="150" height="90"/>
+<text class="v" x="1600" y="630" text-anchor="start"><tspan class="r">PS2</tspan>  Fuente de 12 V</text>
+<polyline class="w" points="1750,665 1790,665"/>
+<text class="n" x="1742" y="669" text-anchor="end">+</text>
+<polyline class="w" points="1790,665 1790,653"/>
+<path class="s" d="M1783,655 L1790,643 L1797,655"/>
+<text class="n" x="1790" y="637" text-anchor="middle">+12V</text>
+<polyline class="w" points="1750,705 1790,705"/>
+<text class="n" x="1742" y="709" text-anchor="end">−</text>
+<polyline class="w" points="1790,705 1790,717"/>
+<polyline class="w" points="1778,717 1802,717"/>
+<polyline class="w" points="1782.5,722 1797.5,722"/>
+<polyline class="w" points="1787,727 1793,727"/>
+<text class="n" x="1240" y="778" text-anchor="start">Los GND de las dos fuentes van unidos. El +12V va solo a las lámparas.</text>
+<text class="v" x="1240" y="802" text-anchor="start">U1 se alimenta por el pin 5V (a confirmar): no enchufar el USB a la vez.</text>
+<rect class="z" x="45" y="925" width="1910" height="530"/>
+<text class="v" x="65" y="952" text-anchor="start"><tspan class="r">Opcionales</tspan>  (flags ENABLE_… en master.ino)</text>
+<rect class="b" x="200" y="1010" width="150" height="170"/>
+<text class="v" x="200" y="1000" text-anchor="start"><tspan class="r">U5</tspan>  Digispark ATtiny85, I²C 0x23</text>
+<polyline class="w" points="160,1035 200,1035"/>
+<text class="n" x="208" y="1039" text-anchor="start">P0 SDA</text>
+<path class="l" d="M160,1035 l-8,-10 h-38.599999999999994 v20 h38.599999999999994 Z"/>
+<text class="n" x="132.7" y="1039.5" text-anchor="middle">SDA</text>
+<polyline class="w" points="160,1070 200,1070"/>
+<text class="n" x="208" y="1074" text-anchor="start">P2 SCL</text>
+<path class="l" d="M160,1070 l-8,-10 h-38.599999999999994 v20 h38.599999999999994 Z"/>
+<text class="n" x="132.7" y="1074.5" text-anchor="middle">SCL</text>
+<polyline class="w" points="170,1125 200,1125"/>
+<text class="n" x="208" y="1129" text-anchor="start">5V</text>
+<polyline class="w" points="170,1125 170,1113"/>
+<path class="s" d="M163,1115 L170,1103 L177,1115"/>
+<text class="n" x="170" y="1097" text-anchor="middle">+5V</text>
+<polyline class="w" points="170,1160 200,1160"/>
+<text class="n" x="208" y="1164" text-anchor="start">GND</text>
+<polyline class="w" points="170,1160 170,1172"/>
+<polyline class="w" points="158,1172 182,1172"/>
+<polyline class="w" points="162.5,1177 177.5,1177"/>
+<polyline class="w" points="167,1182 173,1182"/>
+<polyline class="w" points="350,1070 390,1070"/>
+<text class="n" x="342" y="1074" text-anchor="end">P3</text>
+<rect class="s" x="390" y="1061" width="60" height="18"/>
+<text class="r" x="420.0" y="1055" text-anchor="middle">R18</text>
+<text class="v" x="420.0" y="1095" text-anchor="middle">330 Ω (recom.)</text>
+<polyline class="w" points="450,1070 640,1070"/>
+<rect class="b" x="640" y="1035" width="190" height="160"/>
+<text class="v" x="640" y="1025" text-anchor="start"><tspan class="r">LED1</tspan>  Tira RGBW de 5 V, 55 LED</text>
+<text class="n" x="648" y="1074" text-anchor="start">DIN</text>
+<text class="n" x="648" y="1134" text-anchor="start">5V</text>
+<text class="n" x="648" y="1174" text-anchor="start">GND</text>
+<polyline class="w" points="640,1130 520,1130"/>
+<polyline class="w" points="640,1170 540,1170"/>
+<polyline class="w" points="520,1130 520,1118"/>
+<path class="s" d="M513,1120 L520,1108 L527,1120"/>
+<text class="n" x="520" y="1102" text-anchor="middle">+5V</text>
+<polyline class="w" points="540,1170 540,1182"/>
+<polyline class="w" points="528,1182 552,1182"/>
+<polyline class="w" points="532.5,1187 547.5,1187"/>
+<polyline class="w" points="537,1192 543,1192"/>
+<polyline class="w" points="590,1130 590,1145"/>
+<polyline class="w" points="590,1155 590,1170"/>
+<circle class="d" cx="590" cy="1130" r="3.8"/>
+<circle class="d" cx="590" cy="1170" r="3.8"/>
+<path class="p" d="M577,1145 H603 M577,1159 Q590,1151 603,1159"/>
+<text class="r" x="571" y="1148" text-anchor="middle">+</text>
+<text class="v" x="560" y="1222" text-anchor="start"><tspan class="r">C1</tspan>  1000 µF, 10 V (recomendado)</text>
+<rect class="b" x="1010" y="1010" width="150" height="170"/>
+<text class="v" x="1010" y="1000" text-anchor="start"><tspan class="r">U6</tspan>  L9110, ventilador</text>
+<polyline class="w" points="970,1035 1010,1035"/>
+<text class="n" x="1018" y="1039" text-anchor="start">INA</text>
+<path class="l" d="M970,1035 l-8,-10 h-55.0 v20 h55.0 Z"/>
+<text class="n" x="934.5" y="1039.5" text-anchor="middle">FAN_A</text>
+<polyline class="w" points="970,1070 1010,1070"/>
+<text class="n" x="1018" y="1074" text-anchor="start">INB</text>
+<path class="l" d="M970,1070 l-8,-10 h-55.0 v20 h55.0 Z"/>
+<text class="n" x="934.5" y="1074.5" text-anchor="middle">FAN_B</text>
+<polyline class="w" points="980,1125 1010,1125"/>
+<text class="n" x="1018" y="1129" text-anchor="start">VCC</text>
+<polyline class="w" points="980,1125 980,1113"/>
+<path class="s" d="M973,1115 L980,1103 L987,1115"/>
+<text class="n" x="980" y="1097" text-anchor="middle">+5V</text>
+<polyline class="w" points="980,1160 1010,1160"/>
+<text class="n" x="1018" y="1164" text-anchor="start">GND</text>
+<polyline class="w" points="980,1160 980,1172"/>
+<polyline class="w" points="968,1172 992,1172"/>
+<polyline class="w" points="972.5,1177 987.5,1177"/>
+<polyline class="w" points="977,1182 983,1182"/>
+<polyline class="w" points="1160,1050 1230,1050 1230,1068"/>
+<polyline class="w" points="1160,1140 1230,1140 1230,1112"/>
+<circle class="s" cx="1230" cy="1090" r="22"/>
+<text class="big" x="1230" y="1096" text-anchor="middle">M</text>
+<text class="r" x="1262" y="1086" text-anchor="start">M1</text>
+<text class="v" x="1262" y="1103" text-anchor="start">Ventilador</text>
+<rect class="b" x="200" y="1275" width="210" height="150"/>
+<text class="v" x="200" y="1265" text-anchor="start"><tspan class="r">K1</tspan>  Relé del humidificador</text>
+<polyline class="w" points="160,1300 200,1300"/>
+<text class="n" x="208" y="1304" text-anchor="start">IN</text>
+<path class="l" d="M160,1300 l-8,-10 h-38.599999999999994 v20 h38.599999999999994 Z"/>
+<text class="n" x="132.7" y="1304.5" text-anchor="middle">HUM</text>
+<polyline class="w" points="170,1355 200,1355"/>
+<text class="n" x="208" y="1359" text-anchor="start">VCC</text>
+<polyline class="w" points="170,1355 170,1343"/>
+<path class="s" d="M163,1345 L170,1333 L177,1345"/>
+<text class="n" x="170" y="1327" text-anchor="middle">+5V</text>
+<polyline class="w" points="170,1395 200,1395"/>
+<text class="n" x="208" y="1399" text-anchor="start">GND</text>
+<polyline class="w" points="170,1395 170,1407"/>
+<polyline class="w" points="158,1407 182,1407"/>
+<polyline class="w" points="162.5,1412 177.5,1412"/>
+<polyline class="w" points="167,1417 173,1417"/>
+<text class="n" x="402" y="1309" text-anchor="end">NO</text>
+<text class="n" x="402" y="1354" text-anchor="end">COM</text>
+<text class="n" x="402" y="1399" text-anchor="end">NC</text>
+<path class="p" d="M365,1350 L330,1313"/><circle class="d" cx="365" cy="1350" r="3.8"/><circle class="s" cx="328" cy="1309" r="4"/>
+<polyline class="w" points="410,1350 450,1350"/>
+<polyline class="w" points="450,1350 450,1338"/>
+<path class="s" d="M443,1340 L450,1328 L457,1340"/>
+<text class="n" x="450" y="1322" text-anchor="middle">+5V</text>
+<polyline class="w" points="410,1305 520,1305"/>
+<rect class="b" x="520" y="1285" width="130" height="90"/>
+<text class="v" x="520" y="1275" text-anchor="start"><tspan class="r">HU1</tspan>  Humidificador, 5 V</text>
+<text class="n" x="528" y="1309" text-anchor="start">+</text>
+<text class="n" x="528" y="1359" text-anchor="start">−</text>
+<polyline class="w" points="520,1355 495,1355"/>
+<polyline class="w" points="495,1355 495,1367"/>
+<polyline class="w" points="483,1367 507,1367"/>
+<polyline class="w" points="487.5,1372 502.5,1372"/>
+<polyline class="w" points="492,1377 498,1377"/>
+<rect class="b" x="1010" y="1275" width="210" height="150"/>
+<text class="v" x="1010" y="1265" text-anchor="start"><tspan class="r">K2</tspan>  Relé del sable</text>
+<polyline class="w" points="970,1300 1010,1300"/>
+<text class="n" x="1018" y="1304" text-anchor="start">IN</text>
+<path class="l" d="M970,1300 l-8,-10 h-55.0 v20 h55.0 Z"/>
+<text class="n" x="934.5" y="1304.5" text-anchor="middle">SABLE</text>
+<polyline class="w" points="980,1355 1010,1355"/>
+<text class="n" x="1018" y="1359" text-anchor="start">VCC</text>
+<polyline class="w" points="980,1355 980,1343"/>
+<path class="s" d="M973,1345 L980,1333 L987,1345"/>
+<text class="n" x="980" y="1327" text-anchor="middle">+5V</text>
+<polyline class="w" points="980,1395 1010,1395"/>
+<text class="n" x="1018" y="1399" text-anchor="start">GND</text>
+<polyline class="w" points="980,1395 980,1407"/>
+<polyline class="w" points="968,1407 992,1407"/>
+<polyline class="w" points="972.5,1412 987.5,1412"/>
+<polyline class="w" points="977,1417 983,1417"/>
+<text class="n" x="1212" y="1309" text-anchor="end">NO</text>
+<text class="n" x="1212" y="1354" text-anchor="end">COM</text>
+<text class="n" x="1212" y="1399" text-anchor="end">NC</text>
+<path class="p" d="M1175,1350 L1140,1313"/><circle class="d" cx="1175" cy="1350" r="3.8"/><circle class="s" cx="1138" cy="1309" r="4"/>
+<polyline class="w" points="1220,1350 1260,1350"/>
+<rect class="b" x="1260" y="1332" width="120" height="36" stroke-dasharray="9 6"/>
+<text class="n" x="1320" y="1355" text-anchor="middle">+3 V</text>
+<text class="v" x="1260" y="1386" text-anchor="start">A confirmar: de dónde salen los</text>
+<text class="v" x="1260" y="1403" text-anchor="start">3 V y cuánta corriente toma</text>
+<polyline class="w" points="1220,1305 1440,1305"/>
+<path class="f" d="M1440,1291 V1319 L1464,1305 Z"/><path class="p" d="M1464,1290 V1320"/>
+<polyline class="w" points="1464,1305 1520,1305"/>
+<polyline class="w" points="1520,1305 1520,1317"/>
+<polyline class="w" points="1508,1317 1532,1317"/>
+<polyline class="w" points="1512.5,1322 1527.5,1322"/>
+<polyline class="w" points="1517,1327 1523,1327"/>
+<text class="v" x="1420" y="1280" text-anchor="start"><tspan class="r">LED2</tspan>  Filamento de 3 V</text>
+<text class="n" x="1500" y="1040" text-anchor="start">K1 y K2 se activan con nivel alto (HIGH).</text>
+<text class="v" x="1500" y="1062" text-anchor="start">Con módulos de nivel bajo, funcionan al revés.</text>
+<text class="v" x="1500" y="1096" text-anchor="start">El LED del humo de la lista de materiales</text>
+<text class="v" x="1500" y="1113" text-anchor="start">no tiene pin en el firmware: no está dibujado.</text>
+</svg>
