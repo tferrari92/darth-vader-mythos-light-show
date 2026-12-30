@@ -79,8 +79,8 @@ Build the **Basic** set first; add any of the optional modules later (each maps 
 ## Wiring
 
 Both diagrams (in Spanish) include all the optional modules — wire only the ones you're building.
-Items marked *a confirmar* (to be confirmed) are not settled yet: the lamp driver stage, how the
-Uno is powered, and the lightsaber's 3 V source.
+Items marked *a confirmar* (to be confirmed) are not settled yet: the humidifier relay model, what
+the 12 V supply is for, and the lightsaber's 3 V source.
 
 **Which wire goes where**
 
