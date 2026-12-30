@@ -4,7 +4,8 @@
 
 #define slaveAddress 0x23
 #define NUM_LEDS 55
-#define DATA_PIN 3
+// P1, not P3: P3 is also a USB pin, clamped to 3.6 V, which is barely enough for the strip.
+#define DATA_PIN 1
 #define BRIGHTNESS 255 // 0 to 255
 
 // WHAT WAS THIS FOR??
@@ -168,6 +169,7 @@ void receiveEvent(int howMany)
     // DEBUG CODE: Uncomment to send confirmation to Master
     // responseCode = 0x11;           // Confirmation for 0xAAAA
 
+    blueAnimation = false;
     fireAnimation = true;
     fireStartTime = millis();
   }
@@ -180,9 +182,17 @@ void receiveEvent(int howMany)
     //////////////////////////////////////////////////////
     // DEBUG CODE: Uncomment to send confirmation to Master
     // responseCode = 0x22;   // Confirmation for 0xBBBB
+    fireAnimation = false;
     blueAnimation = true;
     blueStartTime = millis();
     colorFill(CRGB::Blue);
+    FastLED.show();
+  }
+  else if (receivedData == 0xCCCC) // Stop
+  {
+    fireAnimation = false;
+    blueAnimation = false;
+    FastLED.clear();
     FastLED.show();
   }
 }

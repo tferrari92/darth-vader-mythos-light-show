@@ -1,11 +1,11 @@
 ---
 name: upload-to-arduino
-description: Compile and upload the darth-vader-mythos-light-show master sketch to the Arduino UNO. Use whenever the user wants to build, flash, or upload the light-show firmware to the board, or edits master/master.ino and wants it on the hardware.
+description: Compile and upload the darth-vader-mythos-light-show master sketch to the Arduino Nano. Use whenever the user wants to build, flash, or upload the light-show firmware to the board, or edits master/master.ino and wants it on the hardware.
 ---
 
 # Upload the light show to the Arduino
 
-The master sketch lives in `master/master.ino` (Arduino UNO, `arduino:avr:uno`).
+The master sketch lives in `master/master.ino` (Arduino Nano, `arduino:avr:nano`).
 
 ## Key gotcha: the MultiRGBWLeds library
 
@@ -28,8 +28,11 @@ Always pass it explicitly with `--library`.
 arduino-cli board list
 ```
 
-Look for the row whose Board Name is `Arduino UNO` (typically
-`/dev/cu.usbmodem21301`, but confirm each time).
+Look for the Nano's port. Most clones don't show a Board Name: it is usually the
+`/dev/cu.usbserial-*` or `/dev/cu.wchusbserial*` row. Confirm it each time, and use it
+in place of `PORT` below.
+
+If the upload fails to sync, use the old bootloader: `arduino:avr:nano:cpu=atmega328old`.
 
 ## Compile + upload in one step
 
@@ -39,9 +42,9 @@ Run from the sketch's project dir. `--library` is only valid on `compile`, so us
 ```bash
 cd /Users/tomas/Desktop/i-did/publish/darth-vader-mythos-light-show
 arduino-cli compile \
-  --fqbn arduino:avr:uno \
+  --fqbn arduino:avr:nano \
   --library /Users/tomas/Desktop/i-did/publish/MultiRGBWLeds \
-  --upload -p /dev/cu.usbmodem21301 \
+  --upload -p PORT \
   master
 ```
 
