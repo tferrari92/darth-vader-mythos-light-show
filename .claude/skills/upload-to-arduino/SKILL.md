@@ -14,10 +14,10 @@ The master sketch lives in `master/master.ino` (Arduino Nano, `arduino:avr:nano`
 OLD, incompatible copy whose `LampColor`/`LampPosition` enums are missing values
 like `Red` and `BackRight`, which causes compile errors).
 
-The **correct** library ships inside this repo's parent tree:
+The **correct** library is the MultiRGBWLeds repo, cloned next to this one:
 
 ```
-/Users/tomas/Desktop/i-did/publish/MultiRGBWLeds
+../MultiRGBWLeds
 ```
 
 Always pass it explicitly with `--library`.
@@ -36,14 +36,13 @@ If the upload fails to sync, use the old bootloader: `arduino:avr:nano:cpu=atmeg
 
 ## Compile + upload in one step
 
-Run from the sketch's project dir. `--library` is only valid on `compile`, so use
+Run from the root of this repo. `--library` is only valid on `compile`, so use
 `compile --upload` (the plain `upload` subcommand rejects `--library`):
 
 ```bash
-cd /Users/tomas/Desktop/i-did/publish/darth-vader-mythos-light-show
 arduino-cli compile \
   --fqbn arduino:avr:nano \
-  --library /Users/tomas/Desktop/i-did/publish/MultiRGBWLeds \
+  --library ../MultiRGBWLeds \
   --upload -p PORT \
   master
 ```
