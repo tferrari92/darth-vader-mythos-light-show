@@ -10,10 +10,10 @@ text{font-family:Helvetica,Arial,sans-serif;font-size:14px;fill:#222}
 </style>
 <rect width="2000" height="1500" fill="#fff"/><rect class="s" x="20" y="20" width="1960" height="1460"/>
 <text class="big" x="45" y="58" text-anchor="start">Darth Vader Mythos Light Show: esquema eléctrico</text>
-<text class="v" x="45" y="80" text-anchor="start">Mismo nombre = mismo cable. Línea de trazos = a confirmar.</text>
+<text class="v" x="45" y="80" text-anchor="start">Mismo nombre = mismo cable.</text>
 <rect class="b" x="150" y="170" width="220" height="420"/>
 <text class="v" x="150" y="160" text-anchor="start"><tspan class="r">U1</tspan>  Arduino Uno</text>
-<text class="v" x="260" y="390" text-anchor="middle">ATmega328P, 5 V</text>
+<text class="v" x="158" y="570" text-anchor="start">ATmega328P, 5 V</text>
 <polyline class="w" points="110,230 150,230"/>
 <text class="n" x="158" y="234" text-anchor="start">5V</text>
 <polyline class="w" points="110,230 110,218"/>
@@ -25,6 +25,11 @@ text{font-family:Helvetica,Arial,sans-serif;font-size:14px;fill:#222}
 <polyline class="w" points="98,562 122,562"/>
 <polyline class="w" points="102.5,567 117.5,567"/>
 <polyline class="w" points="107,572 113,572"/>
+<polyline class="w" points="110,420 150,420"/>
+<text class="n" x="158" y="424" text-anchor="start">Enchufe redondo</text>
+<polyline class="w" points="110,420 110,408"/>
+<path class="s" d="M103,410 L110,398 L117,410"/>
+<text class="n" x="110" y="392" text-anchor="middle">+12V</text>
 <polyline class="w" points="370,200 410,200"/>
 <text class="n" x="362" y="204" text-anchor="end">SDA (A4)</text>
 <path class="l" d="M410,200 l8,-10 h38.599999999999994 v20 h-38.599999999999994 Z"/>
@@ -216,22 +221,35 @@ text{font-family:Helvetica,Arial,sans-serif;font-size:14px;fill:#222}
 <polyline class="w" points="1418,717 1442,717"/>
 <polyline class="w" points="1422.5,722 1437.5,722"/>
 <polyline class="w" points="1427,727 1433,727"/>
-<rect class="b" x="1600" y="640" width="150" height="90"/>
-<text class="v" x="1600" y="630" text-anchor="start"><tspan class="r">PS2</tspan>  Fuente de 5 V, 10 A</text>
-<polyline class="w" points="1750,665 1790,665"/>
-<text class="n" x="1742" y="669" text-anchor="end">+</text>
-<polyline class="w" points="1790,665 1790,653"/>
-<path class="s" d="M1783,655 L1790,643 L1797,655"/>
-<text class="n" x="1790" y="637" text-anchor="middle">+5V_10A</text>
-<polyline class="w" points="1750,705 1790,705"/>
-<text class="n" x="1742" y="709" text-anchor="end">−</text>
-<polyline class="w" points="1790,705 1790,717"/>
-<polyline class="w" points="1778,717 1802,717"/>
-<polyline class="w" points="1782.5,722 1797.5,722"/>
-<polyline class="w" points="1787,727 1793,727"/>
-<text class="n" x="1240" y="778" text-anchor="start">El +5V sale del pin 5V de U1, que se alimenta por USB. Los tres + no se unen entre sí.</text>
+<rect class="b" x="1500" y="640" width="150" height="90"/>
+<text class="v" x="1500" y="630" text-anchor="start"><tspan class="r">PS2</tspan>  Fuente de 5 V, 10 A</text>
+<polyline class="w" points="1650,665 1690,665"/>
+<text class="n" x="1642" y="669" text-anchor="end">+</text>
+<polyline class="w" points="1690,665 1690,653"/>
+<path class="s" d="M1683,655 L1690,643 L1697,655"/>
+<text class="n" x="1690" y="637" text-anchor="middle">+5V_10A</text>
+<polyline class="w" points="1650,705 1690,705"/>
+<text class="n" x="1642" y="709" text-anchor="end">−</text>
+<polyline class="w" points="1690,705 1690,717"/>
+<polyline class="w" points="1678,717 1702,717"/>
+<polyline class="w" points="1682.5,722 1697.5,722"/>
+<polyline class="w" points="1687,727 1693,727"/>
+<rect class="b" x="1750" y="640" width="150" height="90"/>
+<text class="v" x="1750" y="630" text-anchor="start"><tspan class="r">PS3</tspan>  Fuente de 12 V</text>
+<polyline class="w" points="1900,665 1940,665"/>
+<text class="n" x="1892" y="669" text-anchor="end">+</text>
+<polyline class="w" points="1940,665 1940,653"/>
+<path class="s" d="M1933,655 L1940,643 L1947,655"/>
+<text class="n" x="1940" y="637" text-anchor="middle">+12V</text>
+<polyline class="w" points="1900,705 1940,705"/>
+<text class="n" x="1892" y="709" text-anchor="end">−</text>
+<polyline class="w" points="1940,705 1940,717"/>
+<polyline class="w" points="1928,717 1952,717"/>
+<polyline class="w" points="1932.5,722 1947.5,722"/>
+<polyline class="w" points="1937,727 1943,727"/>
+<text class="n" x="1240" y="778" text-anchor="start">El +5V sale del pin 5V de U1. Los + de las fuentes nunca se unen entre sí.</text>
 <text class="v" x="1240" y="802" text-anchor="start">Todos los GND van unidos. PS2 alimenta solo la tira y el humidificador.</text>
-<text class="v" x="1240" y="826" text-anchor="start">La lista de materiales tiene una fuente de 12 V que acá no se usa: a confirmar.</text>
+<text class="v" x="1240" y="826" text-anchor="start">PS3 alimenta solo a U1. El USB queda para programar.</text>
 <rect class="z" x="45" y="925" width="1910" height="530"/>
 <text class="v" x="65" y="952" text-anchor="start"><tspan class="r">Opcionales</tspan>  (flags ENABLE_… en master.ino)</text>
 <rect class="b" x="200" y="1010" width="150" height="170"/>
@@ -310,25 +328,26 @@ text{font-family:Helvetica,Arial,sans-serif;font-size:14px;fill:#222}
 <text class="r" x="1262" y="1086" text-anchor="start">M1</text>
 <text class="v" x="1262" y="1103" text-anchor="start">Ventilador</text>
 <rect class="b" x="200" y="1275" width="210" height="150"/>
-<text class="v" x="200" y="1265" text-anchor="start"><tspan class="r">K1</tspan>  Relé de estado sólido (humidificador)</text>
+<text class="v" x="200" y="1265" text-anchor="start"><tspan class="r">K1</tspan>  Relé KY-019 (humidificador)</text>
 <polyline class="w" points="160,1300 200,1300"/>
-<text class="n" x="208" y="1304" text-anchor="start">CH</text>
+<text class="n" x="208" y="1304" text-anchor="start">S</text>
 <path class="l" d="M160,1300 l-8,-10 h-38.599999999999994 v20 h38.599999999999994 Z"/>
 <text class="n" x="132.7" y="1304.5" text-anchor="middle">HUM</text>
 <polyline class="w" points="170,1355 200,1355"/>
-<text class="n" x="208" y="1359" text-anchor="start">DC+</text>
+<text class="n" x="208" y="1359" text-anchor="start">+</text>
 <polyline class="w" points="170,1355 170,1343"/>
 <path class="s" d="M163,1345 L170,1333 L177,1345"/>
 <text class="n" x="170" y="1327" text-anchor="middle">+5V</text>
 <polyline class="w" points="170,1395 200,1395"/>
-<text class="n" x="208" y="1399" text-anchor="start">DC−</text>
+<text class="n" x="208" y="1399" text-anchor="start">−</text>
 <polyline class="w" points="170,1395 170,1407"/>
 <polyline class="w" points="158,1407 182,1407"/>
 <polyline class="w" points="162.5,1412 177.5,1412"/>
 <polyline class="w" points="167,1417 173,1417"/>
+<text class="n" x="402" y="1309" text-anchor="end">NO</text>
+<text class="n" x="402" y="1354" text-anchor="end">COM</text>
+<text class="n" x="402" y="1399" text-anchor="end">NC</text>
 <path class="p" d="M365,1350 L330,1313"/><circle class="d" cx="365" cy="1350" r="3.8"/><circle class="s" cx="328" cy="1309" r="4"/>
-<polyline class="w" points="330,1309 330,1305 410,1305"/>
-<polyline class="w" points="365,1350 410,1350"/>
 <polyline class="w" points="410,1350 450,1350"/>
 <polyline class="w" points="450,1350 450,1338"/>
 <path class="s" d="M443,1340 L450,1328 L457,1340"/>
@@ -344,18 +363,18 @@ text{font-family:Helvetica,Arial,sans-serif;font-size:14px;fill:#222}
 <polyline class="w" points="487.5,1372 502.5,1372"/>
 <polyline class="w" points="492,1377 498,1377"/>
 <rect class="b" x="1010" y="1275" width="210" height="150"/>
-<text class="v" x="1010" y="1265" text-anchor="start"><tspan class="r">K2</tspan>  Relé del sable</text>
+<text class="v" x="1010" y="1265" text-anchor="start"><tspan class="r">K2</tspan>  Relé KY-019 (sable)</text>
 <polyline class="w" points="970,1300 1010,1300"/>
-<text class="n" x="1018" y="1304" text-anchor="start">IN</text>
+<text class="n" x="1018" y="1304" text-anchor="start">S</text>
 <path class="l" d="M970,1300 l-8,-10 h-55.0 v20 h55.0 Z"/>
 <text class="n" x="934.5" y="1304.5" text-anchor="middle">SABLE</text>
 <polyline class="w" points="980,1355 1010,1355"/>
-<text class="n" x="1018" y="1359" text-anchor="start">VCC</text>
+<text class="n" x="1018" y="1359" text-anchor="start">+</text>
 <polyline class="w" points="980,1355 980,1343"/>
 <path class="s" d="M973,1345 L980,1333 L987,1345"/>
 <text class="n" x="980" y="1327" text-anchor="middle">+5V</text>
 <polyline class="w" points="980,1395 1010,1395"/>
-<text class="n" x="1018" y="1399" text-anchor="start">GND</text>
+<text class="n" x="1018" y="1399" text-anchor="start">−</text>
 <polyline class="w" points="980,1395 980,1407"/>
 <polyline class="w" points="968,1407 992,1407"/>
 <polyline class="w" points="972.5,1412 987.5,1412"/>
@@ -365,10 +384,10 @@ text{font-family:Helvetica,Arial,sans-serif;font-size:14px;fill:#222}
 <text class="n" x="1212" y="1399" text-anchor="end">NC</text>
 <path class="p" d="M1175,1350 L1140,1313"/><circle class="d" cx="1175" cy="1350" r="3.8"/><circle class="s" cx="1138" cy="1309" r="4"/>
 <polyline class="w" points="1220,1350 1260,1350"/>
-<rect class="b" x="1260" y="1332" width="120" height="36" stroke-dasharray="9 6"/>
-<text class="n" x="1320" y="1355" text-anchor="middle">+3 V</text>
-<text class="v" x="1260" y="1386" text-anchor="start">A confirmar: de dónde salen los</text>
-<text class="v" x="1260" y="1403" text-anchor="start">3 V y cuánta corriente toma</text>
+<polyline class="w" points="1260,1350 1260,1338"/>
+<path class="s" d="M1253,1340 L1260,1328 L1267,1340"/>
+<text class="n" x="1260" y="1322" text-anchor="middle">+3V</text>
+<text class="v" x="1285" y="1354" text-anchor="start">de una fuente de 3 V; su − va a GND</text>
 <polyline class="w" points="1220,1305 1440,1305"/>
 <path class="f" d="M1440,1291 V1319 L1464,1305 Z"/><path class="p" d="M1464,1290 V1320"/>
 <polyline class="w" points="1464,1305 1520,1305"/>
@@ -377,9 +396,7 @@ text{font-family:Helvetica,Arial,sans-serif;font-size:14px;fill:#222}
 <polyline class="w" points="1512.5,1322 1527.5,1322"/>
 <polyline class="w" points="1517,1327 1523,1327"/>
 <text class="v" x="1420" y="1280" text-anchor="start"><tspan class="r">LED2</tspan>  Filamento de 3 V</text>
-<text class="n" x="1500" y="1024" text-anchor="start">A confirmar: K1.</text>
-<text class="v" x="1500" y="1044" text-anchor="start">Si es un G3MB-202P, solo corta alterna y se</text>
-<text class="v" x="1500" y="1061" text-anchor="start">prende con LOW. El firmware prende con HIGH.</text>
+<text class="n" x="1500" y="1050" text-anchor="start">K1 y K2 prenden con nivel alto (HIGH).</text>
 <text class="v" x="1500" y="1096" text-anchor="start">El LED del humo de la lista de materiales</text>
 <text class="v" x="1500" y="1113" text-anchor="start">no tiene pin en el firmware: no está dibujado.</text>
 </svg>

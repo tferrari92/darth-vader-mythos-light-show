@@ -36,11 +36,11 @@ def power(x, y5, yg, n5='VCC', ng='GND', s=40):
 
 a(f'<rect width="{W}" height="{H}" fill="#fff"/><rect class="s" x="20" y="20" width="{W-40}" height="{H-40}"/>')
 t(45, 58, 'Darth Vader Mythos Light Show: esquema eléctrico', 'big')
-t(45, 80, 'Mismo nombre = mismo cable. Línea de trazos = a confirmar.')
+t(45, 80, 'Mismo nombre = mismo cable.')
 
 # ---- U1 Arduino Uno
-box(150, 170, 220, 420, 'U1', 'Arduino Uno'); t(260, 390, 'ATmega328P, 5 V', 'v', 'middle')
-power(150, 230, 550, '5V')
+box(150, 170, 220, 420, 'U1', 'Arduino Uno'); t(158, 570, 'ATmega328P, 5 V')
+power(150, 230, 550, '5V'); pwr(*lpin(150, 420, 'Enchufe redondo'), '+12V')
 for y, p, n in ((200, 'SDA (A4)', 'SDA'), (235, 'SCL (A5)', 'SCL'), (285, 'D13', 'IR'), (325, 'D3 (RX)', 'MP3_TX'), (365, 'D11 (TX)', 'MP3_RX'),
                 (415, 'D9 ~', 'FAN_B'), (450, 'D10 ~', 'FAN_A'), (500, 'D7', 'HUM'), (540, 'D8', 'SABLE')):
     net(*rpin(370, y, p), n)
@@ -84,10 +84,10 @@ w((900, 690), (960, 690)); t(892, 694, 'Auxiliar', 'n', 'end'); a('<path class="
 # ---- supplies
 def supply(x, y, ref, name, n):
     box(x, y, 150, 90, ref, name); xx, yy = rpin(x+150, y+25, '+'); pwr(xx, yy, n); gnd(*rpin(x+150, y+65, '−'))
-supply(1240, 640, 'PS1', 'Fuente de 4,5 V, 1 A', 'V+'); supply(1600, 640, 'PS2', 'Fuente de 5 V, 10 A', '+5V_10A')
-t(1240, 778, 'El +5V sale del pin 5V de U1, que se alimenta por USB. Los tres + no se unen entre sí.', 'n')
+supply(1240, 640, 'PS1', 'Fuente de 4,5 V, 1 A', 'V+'); supply(1500, 640, 'PS2', 'Fuente de 5 V, 10 A', '+5V_10A'); supply(1750, 640, 'PS3', 'Fuente de 12 V', '+12V')
+t(1240, 778, 'El +5V sale del pin 5V de U1. Los + de las fuentes nunca se unen entre sí.', 'n')
 t(1240, 802, 'Todos los GND van unidos. PS2 alimenta solo la tira y el humidificador.')
-t(1240, 826, 'La lista de materiales tiene una fuente de 12 V que acá no se usa: a confirmar.')
+t(1240, 826, 'PS3 alimenta solo a U1. El USB queda para programar.')
 
 # ---- optional
 a('<rect class="z" x="45" y="925" width="1910" height="530"/>'); t(65, 952, '<tspan class="r">Opcionales</tspan>  (flags ENABLE_… en master.ino)')
@@ -107,19 +107,18 @@ net(*lpin(1010, 1035, 'INA'), 'FAN_A', 'l'); net(*lpin(1010, 1070, 'INB'), 'FAN_
 w((1160, 1050), (1230, 1050), (1230, 1068)); w((1160, 1140), (1230, 1140), (1230, 1112)); a('<circle class="s" cx="1230" cy="1090" r="22"/>'); t(1230, 1096, 'M', 'big', 'middle')
 t(1262, 1086, 'M1', 'r'); t(1262, 1103, 'Ventilador')
 # relays
-def relay(x, y, ref, name, sig, ssr=False):
-    box(x, y, 210, 150, ref, name); net(*lpin(x, y+25, 'CH' if ssr else 'IN'), sig, 'l'); power(x, y+80, y+120, *(('DC+', 'DC−') if ssr else ()), s=30)
-    for yy, n in () if ssr else ((y+30, 'NO'), (y+75, 'COM'), (y+120, 'NC')): t(x+202, yy+4, n, 'n', 'end')
+def relay(x, y, ref, name, sig):
+    box(x, y, 210, 150, ref, name); net(*lpin(x, y+25, 'S'), sig, 'l'); power(x, y+80, y+120, '+', '−', s=30)
+    for yy, n in ((y+30, 'NO'), (y+75, 'COM'), (y+120, 'NC')): t(x+202, yy+4, n, 'n', 'end')
     a(f'<path class="p" d="M{x+165},{y+75} L{x+130},{y+38}"/><circle class="d" cx="{x+165}" cy="{y+75}" r="3.8"/><circle class="s" cx="{x+128}" cy="{y+34}" r="4"/>')
-relay(200, 1275, 'K1', 'Relé de estado sólido (humidificador)', 'HUM', True); w((330, 1309), (330, 1305), (410, 1305)); w((365, 1350), (410, 1350))
+relay(200, 1275, 'K1', 'Relé KY-019 (humidificador)', 'HUM')
 w((410, 1350), (450, 1350)); pwr(450, 1350, '+5V_10A'); w((410, 1305), (520, 1305))
 box(520, 1285, 130, 90, 'HU1', 'Humidificador, 5 V'); t(528, 1309, '+', 'n'); t(528, 1359, '−', 'n'); w((520, 1355), (495, 1355)); gnd(495, 1355)
-relay(1010, 1275, 'K2', 'Relé del sable', 'SABLE')
-w((1220, 1350), (1260, 1350)); a('<rect class="b" x="1260" y="1332" width="120" height="36" stroke-dasharray="9 6"/>'); t(1320, 1355, '+3 V', 'n', 'middle')
-t(1260, 1386, 'A confirmar: de dónde salen los'); t(1260, 1403, '3 V y cuánta corriente toma')
+relay(1010, 1275, 'K2', 'Relé KY-019 (sable)', 'SABLE')
+w((1220, 1350), (1260, 1350)); pwr(1260, 1350, '+3V'); t(1285, 1354, 'de una fuente de 3 V; su − va a GND')
 w((1220, 1305), (1440, 1305)); a('<path class="f" d="M1440,1291 V1319 L1464,1305 Z"/><path class="p" d="M1464,1290 V1320"/>'); w((1464, 1305), (1520, 1305)); gnd(1520, 1305)
 t(1420, 1280, '<tspan class="r">LED2</tspan>  Filamento de 3 V')
-t(1500, 1024, 'A confirmar: K1.', 'n'); t(1500, 1044, 'Si es un G3MB-202P, solo corta alterna y se'); t(1500, 1061, 'prende con LOW. El firmware prende con HIGH.')
+t(1500, 1050, 'K1 y K2 prenden con nivel alto (HIGH).', 'n')
 t(1500, 1096, 'El LED del humo de la lista de materiales'); t(1500, 1113, 'no tiene pin en el firmware: no está dibujado.')
 
 SVG = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="ti">

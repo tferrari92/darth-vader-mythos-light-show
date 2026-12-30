@@ -46,7 +46,6 @@ def dot(x, y, c): circ(x, y, 9, c, '#fff', 2.5)
 def pin(x, y, c='#d9b44a', r=11): circ(x, y, r, c, '#fff' if c == BLK else '#333', 1.5)
 def tag(x, y, s, c, w=None, f='#fff'):
     w = w or 16 + 9.4 * len(s); rect(x-w/2, y-14, w, 28, c, '#fff', 2, 8); t(x, y+5.5, s, 15, 700, f, 'middle')
-def ask(x, y, n): circ(x, y, 17, '#ffd43b', '#111', 2.5); t(x, y+7, n, 20, 800, '#111', 'middle')
 
 
 t(W/2, 62, 'Darth Vader Mythos: qué cable va dónde', 42, 800, an='middle')
@@ -88,7 +87,7 @@ wire(HUM, (782, 686), (892, 686), (892, 1785), (1300, 1785))
 
 # ---- Arduino Uno
 rect(690, 236, 74, 76, '#c9ccd1', GRY, 2, 4); t(727, 285, 'USB', 17, 700, an='middle')
-wire('#333', (727, 236), (727, 190), w=14); rect(700, 196, 54, 44, '#333', '#000', 2, 4); t(700, 172, 'a un cargador de 5 V', 16, 400, GRY, 'middle')
+wire('#333', (618, 250), (618, 196), w=10); rect(601, 210, 34, 46, '#333', '#000', 2, 4); t(618, 180, 'Fuente de 12 V', 19, 800, an='middle')
 rect(588, 250, 60, 62, '#222', '#000', 2, 4)
 rect(560, 300, 240, 680, '#00808a', '#004e55', 3, 12)
 rect(655, 700, 56, 210, '#1d1d1f', '#000', 2, 4)
@@ -103,7 +102,7 @@ for n, y, c in (('IOREF', 510, 0), ('RESET', 542, 0), ('3V3', 574, 0), ('5V', 60
                 *((f'A{i}', 750+32*i, 0) for i in range(6))):
     pin(578, y, c or '#d9b44a', 11 if c else 7)
     t(596, y+6, n, 18 if c else 13, 800 if c else 400, '#fff' if c else '#a8dce0')
-t(780, 258, 'Arduino Uno', 23, 800); t(780, 282, 'Se alimenta por el USB', 16, 400, GRY)
+t(780, 258, 'Arduino Uno', 23, 800); t(780, 282, 'El USB es solo para programarlo', 16, 400, GRY)
 
 # ---- IR receiver
 t(120, 1062, 'Receptor IR', 23, 800)
@@ -190,7 +189,7 @@ t(1640, 962, 'la señal entra por la punta de la primera, del lado del transisto
 # ---- 4.5V supply
 rect(1405, 947, 80, 34, '#2e9e57', '#14532d', 2, 4); circ(1425, 964, 11, '#d5d8dc', GRY); circ(1465, 964, 11, '#d5d8dc', GRY)
 wire(V45, (1374, 1020), (1425, 1020), (1425, 969)); wire(BLK, (1374, 1060), (1465, 1060), (1465, 969))
-supply(1180, 1000); t(1500, 1010, 'Fuente de 4,5 V, 1 A', 23, 800); ask(1770, 1002, '2')
+supply(1180, 1000); t(1500, 1010, 'Fuente de 4,5 V, 1 A', 23, 800)
 t(1500, 1040, 'Va a la bornera verde del PCA9685. De sus pines V+ sale el + de las cuatro lámparas.', 17)
 t(1500, 1066, 'No va con el +5V. El GND ya queda unido con el resto adentro del PCA9685.', 17, 700, RED)
 
@@ -245,44 +244,38 @@ y = 1785
 ro(y+35, (1300, y+35)); go(y+70, (1300, y+70))
 go(y+134, (1710, y+134), (1710, y+78))
 wire(PSU, (1512, y+8), (1650, y+8), bg=OPT)
-relay(y, HUM, 'Relé del humidificador', '', ('CH', 'DC+', 'DC−'), ('', '')); ask(1540, y+92, '1')
+relay(y, HUM, 'Relé del humidificador', '', ('S', '+', '−'))
 rect(1645, y-22, 130, 104, '#e7f5ff', '#1971c2', 3, 14); circ(1710, y+30, 27, '#a5d8ff', '#1971c2', 3); t(1664, y+14, '+', 22, 800, PSU); t(1728, y+76, '−', 24, 800)
 t(1800, y+8, 'Humidificador de 5 V', 19, 800); t(2010, y+8, 'ENABLE_SMOKE', 15, 700, '#4d6b1f')
-t(1800, y+32, 'El + de la fuente de 10 A pasa por los dos tornillos del relé.', 16, 400, GRY); t(1800, y+54, 'El − va directo a GND.', 16, 400, GRY)
+t(1800, y+32, 'El + de la fuente de 10 A entra por COM y sale por NO.', 16, 400, GRY); t(1800, y+54, 'El − va directo a GND. NC queda sin cable.', 16, 400, GRY)
 # lightsaber
 y = 1980
 ro(y+35, (1300, y+35)); go(y+70, (1300, y+70))
 wire(SAB, (1512, y+44), (1610, y+44), bg=OPT); wire(SAB, (1512, y+8), (1660, y+8), (1660, y-6), (1800, y-6), bg=OPT)
 go(y+118, (2400, y+118), (2400, y-6), (2350, y-6))
-relay(y, SAB, 'Relé del sable', 'ENABLE_LIGHTSABER')
-rect(1605, y+22, 170, 50, '#fff7d6', '#c79a00', 3, 8, 'stroke-dasharray="10 6"'); t(1690, y+54, '+3 V', 20, 800, an='middle'); ask(1775, y+22, '3')
+relay(y, SAB, 'Relé del sable', 'ENABLE_LIGHTSABER', ('S', '+', '−'))
+rect(1605, y+22, 170, 50, '#2e9e57', '#14532d', 2, 8); t(1690, y+53, 'Fuente 3 V  +', 18, 800, '#fff', 'middle')
 rect(1800, y-20, 550, 28, '#ffe3e3', '#e64980', 3, 14); rect(1822, y-10, 506, 8, '#ff6b6b', '#fff', 1, 4)
 t(1812, y-34, 'Filamento LED de 3 V', 19, 800); t(1800, y+44, 'Es de 3 V: conectado directo a 5 V se quema.', 16, 700, RED)
-t(1800, y+68, 'Si no prende, dalo vuelta: tiene + y −.', 16, 400, GRY)
+t(1800, y+68, 'El − de la fuente de 3 V va a GND. Si no prende, dalo vuelta: tiene + y −.', 16, 400, GRY)
 
 # ---- legend
-rect(80, 180, 385, 600, '#fff', '#bbb', 2, 12); t(104, 218, 'Colores', 24, 800)
+rect(80, 180, 385, 566, '#fff', '#bbb', 2, 12); t(104, 218, 'Colores', 24, 800)
 for i, (c, n) in enumerate(((RED, '+5V del Uno'), (PSU, '+5V de la fuente de 10 A'), (BLK, 'GND'), (V45, '+4,5V (solo lámparas)'), (SDA, 'SDA (datos I²C)'), (SCL, 'SCL (reloj I²C)'),
                             (IR, 'Control remoto → 13'), (MP3, 'MP3 → 3 y 11'), (FAN, 'Ventilador → 9 y 10'),
                             (HUM, 'Humidificador → 7'), (SAB, 'Sable → 8'), (STR, 'Datos de la tira → P3'))):
     y = 254+i*34; a(f'<line x1="108" x2="158" y1="{y}" y2="{y}" stroke="{c}" stroke-width="8" stroke-linecap="round"/>'); t(176, y+6, n, 18)
 dot(133, 674, BLK); t(176, 680, 'Con puntito: unidos', 18)
 a(f'<path d="M108,718 H158" stroke="{RED}" stroke-width="7"/><path d="M133,698 V738" stroke="#fff" stroke-width="15"/><path d="M133,698 V738" stroke="{SDA}" stroke-width="7"/>')
-t(176, 724, 'Sin puntito: solo se cruzan', 18); ask(133, 758, '?'); t(176, 764, 'Número: a confirmar, ver abajo', 18)
-t(80, 814, 'SDA y SCL también están en A4 y A5:', 16, 400, GRY); t(80, 836, 'son los mismos pines.', 16, 400, GRY)
+t(176, 724, 'Sin puntito: solo se cruzan', 18)
+t(80, 780, 'SDA y SCL también están en A4 y A5:', 16, 400, GRY); t(80, 802, 'son los mismos pines.', 16, 400, GRY)
 
-# ---- to confirm
-rect(80, 1885, 860, 245, '#fffbe6', '#c79a00', 3, 12)
-t(104, 1922, 'A confirmar antes de soldar', 23, 800)
-for i, (n, h, s) in enumerate((
-        ('1', 'Relé del humidificador:', 'si es un G3MB-202P (negro, finito), solo corta alterna'),
-        ('', '', 'y se prende con LOW. El firmware prende con HIGH, y acá hay 5 V de continua.'),
-        ('2', 'Fuente de 12 V:', 'está en la lista de materiales y acá no va en ningún lado.'),
-        ('3', 'Los 3 V del sable:', 'falta saber de dónde salen y cuánta corriente toma.'),
-        ('', 'LED del humo:', 'está en la lista de materiales, pero ningún pin lo maneja.'))):
-    y = 1960 + i*37
-    if n: ask(121, y-6, n)
-    t(150, y, h, 17, 800); t(150 + (len(h)*8.7 + 14 if h else 0), y, s, 17)
+# ---- notes
+rect(80, 1960, 860, 150, '#fff', '#bbb', 2, 12)
+t(104, 1998, 'Para tener en cuenta', 23, 800)
+t(104, 2030, 'Son cuatro fuentes: 12 V, 4,5 V, 5 V y 3 V. Los + nunca se unen entre sí; los − (GND), sí.', 17)
+t(104, 2058, 'Los relés prenden con HIGH, igual que el firmware (son KY-019).', 17)
+t(104, 2086, 'El LED del humo está en la lista de materiales, pero ningún pin lo maneja: no está dibujado.', 17)
 
 SVG = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
        f'font-family="Helvetica,Arial,sans-serif"><rect width="{W}" height="{H}" fill="#fdfdfb"/>\n' + '\n'.join(o) + '\n</svg>\n')
