@@ -1,32 +1,36 @@
-"""Generates docs/wiring.png, the illustrated "which wire goes where" diagram.
+"""Generates the illustrated "which wire goes where" diagrams:
+  docs/wiring-main.png        main box (lamps, audio, remote)
+  docs/wiring-accessory.png   accessory box (strips, fire module, lightsaber)
 
 Usage: python3 docs/wiring.py
 Needs Google Chrome to turn the SVG into a PNG. Elsewhere: CHROME=/path/to/chrome
 (as root, e.g. in a container, also set CHROME_FLAGS=--no-sandbox)
 
-2600 x 2350 canvas. Each component is a "# ---- Name" block with its coordinates.
+2600 wide canvas. Each component is a "# ---- Name" block with its coordinates.
 If you move a component, move the ends of its wires too.
-  wire(color, (x, y), ...)  wire through those points   r5(y, ...)  wire from the main box's +5V rail
+  wire(color, (x, y), ...)  wire through those points   r5(y, ...)  wire from the +5V rail
   dot(x, y, color)          joint between wires         rg(y, ...)  wire from the GND rail
   pin / tag / rect / circ / t   pin, label, rectangle, circle, text
-PSU (dark red) is +5V straight from the supply, before the fuses; V45 is the lamps' ~4.6 V.
-Pins must match master/master.ino and attiny85/attiny85.ino.
+PSU (dark red) is +5V before the fuses, RED after them; V45 is the lamps' ~4.6 V.
+Pins must match master/master.ino and accessory/accessory.ino.
 """
 import os
+import re
 import subprocess
 import tempfile
 import time
 from pathlib import Path
 
-PNG = Path(__file__).with_suffix('.png')
+DOCS = Path(__file__).parent
 MAC = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 CHROME = os.environ.get('CHROME', MAC if os.path.exists(MAC) else 'google-chrome')
-W, H = 2600, 2350
+W = 2600
 
 o = []; a = o.append
 RED, BLK, V45, PSU = '#e02020', '#111', '#f08a00', '#7d1128'
 SDA, SCL = '#1c7ed6', '#d6a400'
 IR, MP3, STR, FAN, HUM, SAB = '#8a3ffc', '#0b9aa8', '#12a150', '#a0522d', '#5c7cfa', '#e64980'
+REA = '#f76707'
 GRY = '#555'
 
 
@@ -51,28 +55,59 @@ def fuse(x, y, s, bg='#fdfdfb', dy=-28):
     tag(x, y+dy, s, '#495057', 14+10*len(s))
 def tag(x, y, s, c, w=None, f='#fff'):
     w = w or 16 + 9.4 * len(s); rect(x-w/2, y-14, w, 28, c, '#fff', 2, 8); t(x, y+5.5, s, 15, 700, f, 'middle')
+def title(s):
+    t(W/2, 62, s, 42, 800, an='middle')
+    t(W/2, 100, 'Componentes vistos desde arriba. Las barras gruesas son donde se junta todo. Conectá con la fuente y el USB desenchufados.',
+      21, 400, GRY, 'middle')
+def rails(*r):
+    for x, c, y0, y1, n, tx, w, f in r:
+        a(f'<line x1="{x}" x2="{x}" y1="{y0}" y2="{y1}" stroke="{c}" stroke-width="16" stroke-linecap="round"/>'); tag(tx, y0-34, n, c, w, f)
+def resistor(x, y, bands, label, c):
+    rect(x-40, y-12, 80, 24, '#e8cfa0', '#8a6d3b', 2, 11)
+    for dx, b in zip((-24, -10, 4, 24), bands): a(f'<rect x="{x+dx}" y="{y-12}" width="6" height="24" fill="{b}"/>')
+    tag(x, y-33, label, c, 74)
+def legend(x, y, rows):
+    rect(x, y, 385, 158+34*len(rows), '#fff', '#bbb', 2, 12); t(x+24, y+38, 'Colores', 24, 800)
+    for i, (c, n) in enumerate(rows):
+        yy = y+74+i*34; a(f'<line x1="{x+28}" x2="{x+78}" y1="{yy}" y2="{yy}" stroke="{c}" stroke-width="8" stroke-linecap="round"/>'); t(x+96, yy+6, n, 18)
+    yy = y+80+34*len(rows); dot(x+53, yy, BLK); t(x+96, yy+6, 'Con puntito: unidos', 18); yy += 42
+    a(f'<path d="M{x+28},{yy} h50" stroke="{RED}" stroke-width="7"/><path d="M{x+53},{yy-20} v40" stroke="#fff" stroke-width="15"/><path d="M{x+53},{yy-20} v40" stroke="{SDA}" stroke-width="7"/>')
+    t(x+96, yy+6, 'Sin puntito: solo se cruzan', 18)
+def notes(x, y, w, rows):
+    rect(x, y, w, 64+31*len(rows), '#fff', '#bbb', 2, 12); t(x+24, y+38, 'Para tener en cuenta', 23, 800)
+    for i, n in enumerate(rows): t(x+24, y+72+i*31, n, 17)
+def svg(h):
+    s = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{h}" viewBox="0 0 {W} {h}" '
+         f'font-family="Helvetica,Arial,sans-serif"><rect width="{W}" height="{h}" fill="#fdfdfb"/>\n' + '\n'.join(o) + '\n</svg>\n')
+    o.clear()
+    return s
+def nano(use, name):
+    """Nano seen from above, USB up. use = {pin: color}, GNDl is the left GND."""
+    rect(642, 262, 76, 76, '#c9ccd1', GRY, 2, 4); t(680, 296, 'USB', 17, 700, an='middle')
+    rect(560, 322, 240, 540, '#1565b8', '#0b3c70', 3, 10)
+    rect(646, 480, 68, 74, '#1d1d1f', '#000', 2, 4); t(680, 523, 'Nano', 20, 700, '#fff', 'middle')
+    L = ['D13', '3V3', 'REF', 'A0', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', '5V', 'RST', 'GND', 'VIN']
+    D = ['D12', 'D11', 'D10', 'D9', 'D8', 'D7', 'D6', 'D5', 'D4', 'D3', 'D2', 'GND', 'RST', 'RX0', 'TX1']
+    for i in range(15):
+        y = 380 + 32*i
+        for n, x, tx, an, k in ((L[i], 578, 596, 'start', L[i] + ('l' if L[i] == 'GND' else '')), (D[i], 782, 764, 'end', D[i])):
+            c = use.get(k); pin(x, y, c or '#d9b44a', 11 if c else 7)
+            t(tx, y+6, n, 18 if c else 13, 800 if c else 400, '#fff' if c else '#a9c9ee', an)
+    t(680, 896, name, 23, 800, an='middle'); t(680, 920, 'El USB es para programarlo,', 16, 400, GRY, 'middle')
+    t(680, 941, 'con la fuente ya prendida.', 16, 400, GRY, 'middle')
+def socket(x, y, w, pins, title):
+    """Panel connector: pins = ((y, color, name), ...)"""
+    t(x, y-14, title, 23, 800); rect(x, y, w, pins[-1][0]-y+34, '#3a3a3d', '#000', 3, 8)
+    for yy, c, n in pins: pin(x+w-20, yy, c); t(x+w-42, yy+6, n, 17, 800, '#fff', 'end')
 
+# ============================================================ MAIN BOX
+title('Vader, caja principal: qué cable va dónde')
+RX5, RXG, RX45 = 1090, 1145, 2090
+rails((RX5, RED, 200, 1800, '+5V', 1072, 64, '#fff'), (RXG, BLK, 200, 1840, 'GND', 1154, 64, '#fff'), (RX45, V45, 200, 905, '+4,6V', RX45, 78, '#111'))
+def r5(y, *p): wire(RED, (RX5, y), *p); dot(RX5, y, RED)
+def rg(y, *p): wire(BLK, (RXG, y), *p); dot(RXG, y, BLK)
 
-t(W/2, 62, 'Darth Vader Mythos: qué cable va dónde', 42, 800, an='middle')
-t(W/2, 100, 'Componentes vistos desde arriba. Las barras gruesas son donde se junta todo. Conectá con las fuentes y el USB desenchufados.',
-  21, 400, GRY, 'middle')
-
-# ---- optional area
-rect(1235, 1105, 1325, 1225, '#f1f5ea', '#b9c7a2', 3, 18, 'stroke-dasharray="12 8"')
-OPT = '#f1f5ea'
-t(1260, 1142, 'OPCIONALES', 24, 800, '#4d6b1f')
-t(1432, 1142, 'Cada uno en su caja. Armá solo los que uses, y poné en 1 su línea ENABLE_… arriba de master.ino.', 18, 400, GRY)
-
-# ---- rails
-RX5, RXG, RXP, RX45 = 1090, 1145, 1200, 2090
-for x, c, y0, y1 in ((RX5, RED, 200, 1735), (RXG, BLK, 200, 2262), (RXP, PSU, 1150, 2285), (RX45, V45, 200, 905)):
-    a(f'<line x1="{x}" x2="{x}" y1="{y0}" y2="{y1}" stroke="{c}" stroke-width="16" stroke-linecap="round"/>')
-tag(1072, 166, '+5V', RED, 64); tag(1154, 166, 'GND', BLK, 64); tag(RX45, 166, '+4,6V', V45, 78, '#111')
-t(1212, 1132, '+5V', 15, 800, PSU, 'middle')
-def r5(y, *p, bg='#fdfdfb'): wire(RED, (RX5, y), *p, bg=bg); dot(RX5, y, RED)
-def rg(y, *p, bg='#fdfdfb'): wire(BLK, (RXG, y), *p, bg=bg); dot(RXG, y, BLK)
-
-# ---- power: Uno, IR, MP3, 5V supply (left side)
+# ---- power: Nano, IR, MP3 (left side)
 r5(1015, (525, 1015), (525, 732), (578, 732)); rg(1050, (495, 1050), (495, 796), (578, 796))
 r5(1145, (400, 1145)); rg(1180, (400, 1180))
 rg(1500, (440, 1500)); r5(1540, (440, 1540))
@@ -83,27 +118,9 @@ wire(MP3, (782, 636), (814, 636), (814, 1380), (440, 1380))
 # ---- I2C
 wire(SCL, (578, 636), (500, 636), (500, 180), (876, 180), (876, 350), (1300, 350))
 wire(SDA, (578, 604), (525, 604), (525, 208), (850, 208), (850, 382), (1300, 382))
-wire(SDA, (1000, 382), (1000, 1210), (1420, 1210)); dot(1000, 382, SDA)
-wire(SCL, (1030, 350), (1030, 1245), (1420, 1245)); dot(1030, 350, SCL)
-# ---- signals to the optional modules
-wire(FAN, (782, 476), (918, 476), (918, 1590), (1420, 1590))
-wire(HUM, (782, 540), (892, 540), (892, 1870), (1420, 1870))
-wire(SAB, (782, 572), (944, 572), (944, 2150), (1420, 2150))
-
-# ---- Arduino Nano
-rect(642, 262, 76, 76, '#c9ccd1', GRY, 2, 4); t(680, 296, 'USB', 17, 700, an='middle')
-rect(560, 322, 240, 540, '#1565b8', '#0b3c70', 3, 10)
-rect(646, 480, 68, 74, '#1d1d1f', '#000', 2, 4); t(680, 523, 'Nano', 20, 700, '#fff', 'middle')
-L = ['D13', '3V3', 'REF', 'A0', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', '5V', 'RST', 'GND', 'VIN']
-D = ['D12', 'D11', 'D10', 'D9', 'D8', 'D7', 'D6', 'D5', 'D4', 'D3', 'D2', 'GND', 'RST', 'RX0', 'TX1']
-use = {'A4': SDA, 'A5': SCL, '5V': RED, 'GNDl': BLK, 'D11': MP3, 'D9': FAN, 'D7': HUM, 'D6': SAB, 'D4': MP3, 'D2': IR}
-for i in range(15):
-    y = 380 + 32*i
-    for n, x, tx, an, k in ((L[i], 578, 596, 'start', L[i] + ('l' if L[i] == 'GND' else '')), (D[i], 782, 764, 'end', D[i])):
-        c = use.get(k); pin(x, y, c or '#d9b44a', 11 if c else 7)
-        t(tx, y+6, n, 18 if c else 13, 800 if c else 400, '#fff' if c else '#a9c9ee', an)
-t(680, 896, 'Arduino Nano', 23, 800, an='middle'); t(680, 920, 'El USB es para programarlo,', 16, 400, GRY, 'middle')
-t(680, 941, 'con la fuente ya prendida.', 16, 400, GRY, 'middle')
+wire(SDA, (1000, 382), (1000, 1880), (320, 1880)); dot(1000, 382, SDA)
+wire(SCL, (1030, 350), (1030, 1920), (320, 1920)); dot(1030, 350, SCL)
+nano({'A4': SDA, 'A5': SCL, '5V': RED, 'GNDl': BLK, 'D11': MP3, 'D4': MP3, 'D2': IR}, 'Arduino Nano')
 
 # ---- IR receiver
 t(120, 1062, 'Receptor IR', 23, 800)
@@ -137,18 +154,10 @@ t(80, 1612, 'RXD al pin 11 y BUSY al pin 4. TXD queda sin cable.', 16, 700)
 t(80, 1636, 'Llavecitas: la 3 en ON, la 1 y la 2 en OFF (modo serie).', 16, 400, GRY)
 t(80, 1660, 'Las dos resistencias bajan la señal del Nano de 5 V a 3,3 V.', 16, 400, GRY)
 
-# ---- power supplies (flip: terminals on the left)
-def supply(x, y, flip=False):
-    f = (lambda px, w=0: 2*x + 216 - px - w) if flip else (lambda px, w=0: px)
-    rect(f(x, 122), y, 122, 84, '#2b2b2e', '#000', 2, 10); circ(f(x+32), y+42, 21, BLK, '#888', 3); circ(f(x+32), y+42, 6, '#d9b44a')
-    rect(f(x+118, 98), y-2, 98, 88, '#2e9e57', '#14532d', 2, 5)
-    for yy, n in ((y+20, '+'), (y+60, '−')): circ(f(x+194), yy, 13, '#d5d8dc', GRY); t(f(x+144), yy+9, n, 27, 800, '#fff', 'middle')
-
-supply(120, 1780); t(120, 1756, 'Fuente de 5 V, 10 A: la única', 23, 800)
-wire(PSU, (314, 1800), (RXP, 1800)); dot(RXP, 1800, PSU); rg(1840, (314, 1840))
-wire(PSU, (560, 1800), (560, 1735), (640, 1735)); dot(560, 1800, PSU); wire(RED, (640, 1735), (RX5, 1735)); dot(RX5, 1735, RED); fuse(640, 1735, '2 A')
-t(120, 1892, 'El repartidor de 5 V va afuera, al lado de la fuente: de ahí sale', 16, 400, GRY)
-t(120, 1914, 'un par de cables para cada caja, cada uno con su fusible.', 16, 400, GRY)
+# ---- the only cable of this box: power and I2C
+wire(PSU, (320, 1800), (640, 1800)); wire(RED, (640, 1800), (RX5, 1800)); dot(RX5, 1800, RED); rg(1840, (320, 1840)); fuse(640, 1800, '2 A')
+socket(80, 1766, 260, ((1800, PSU, '+5V'), (1840, BLK, 'GND'), (1880, SDA, 'SDA'), (1920, SCL, 'SCL')), 'Un solo conector, de 4 pines')
+t(80, 1984, 'Con la caja accesoria: un cable de 4 hilos. Sin ella: la fuente de 5 V va a este mismo conector, solo a +5V y GND.', 17)
 
 # ---- PCA9685
 t(1290, 200, 'PCA9685', 23, 800); t(1400, 200, '(16 canales)', 16, 400, GRY)
@@ -199,108 +208,131 @@ t(1510, 1010, 'La raya clara del diodo va del lado del PCA9685. Baja los 5 V a u
 t(1510, 1038, 'Va a la bornera verde. De los pines V+ del PCA9685 sale el + de las cuatro lámparas.', 17)
 t(1510, 1066, 'Sin el diodo, las lámparas reciben 5 V y se calientan de más.', 17, 700, RED)
 
-# ---- Digispark + strip
-def ps(y, *p): wire(PSU, (RXP, y), *p, bg=OPT); dot(RXP, y, PSU)
-def go(y, *p): rg(y, *p, bg=OPT)
-t(1410, 1182, 'Digispark ATtiny85', 21, 800); t(1620, 1182, 'ENABLE_FRONT_STRIP', 15, 700, '#4d6b1f')
-ps(1375, (1755, 1375), (1755, 1280), (1790, 1280)); wire(PSU, (1360, 1375), (1360, 1280), (1420, 1280), bg=OPT); dot(1360, 1375, PSU); fuse(1300, 1375, '3 A', OPT)
-go(1315, (1420, 1315)); go(1410, (1725, 1410), (1725, 1315), (1790, 1315))
-wire(STR, (1570, 1245), (1790, 1245), bg=OPT)
-rect(1400, 1193, 190, 140, '#1a1a1c', '#000', 3, 6)
-for y, c, n in ((1210, SDA, 'P0'), (1245, SCL, 'P2'), (1280, PSU, '5V'), (1315, BLK, 'GND')): pin(1420, y, c); t(1440, y+6, n, 16, 800, '#fff')
-pin(1570, 1245, STR); t(1550, 1251, 'P1', 16, 800, '#fff', 'end')
-rect(1630, 1233, 80, 24, '#e8cfa0', '#8a6d3b', 2, 11)
-for x, c in ((1646, V45), (1660, V45), (1674, '#7a4a1e'), (1694, '#d4a017')): a(f'<rect x="{x}" y="1233" width="6" height="24" fill="{c}"/>')
-tag(1670, 1212, '330 Ω', STR, 74)
-rect(1780, 1222, 80, 116, '#2b2b2e', '#000', 2, 6)
-for y, n in ((1245, 'DIN'), (1280, '5V'), (1315, 'GND')): t(1820, y+6, n, 16, 800, '#fff', 'middle')
-rect(1860, 1232, 660, 96, '#f5f2ea', '#999', 2, 4)
-for i in range(10): x = 1905+i*63; rect(x-20, 1261, 40, 40, '#fff', '#777', 2, 4); circ(x, 1281, 13, ['#ff922b', '#ff4d4d'][i % 2], '#888', 1.5)
-t(1860, 1212, 'Tira de adelante, RGBW de 5 V (usa 55 LED)', 20, 800); t(2520, 1354, 'flechas de la tira →', 15, 400, GRY, 'end')
-wire(PSU, (1560, 1375), (1560, 1440), bg=OPT); dot(1560, 1375, PSU); wire(BLK, (1605, 1410), (1605, 1440), bg=OPT); dot(1605, 1410, BLK)
-rect(1541, 1436, 84, 74, '#23395d', '#111', 2, 8); a('<rect x="1595" y="1437" width="24" height="72" fill="#d9dee7"/>')
-for y in (1452, 1473, 1494): a(f'<rect x="1601" y="{y-2}" width="12" height="4" fill="#111"/>')
-t(1563, 1482, '+', 26, 800, '#fff', 'middle')
-t(1645, 1456, 'Capacitor de 1000 µF, 10 V o más', 18, 800); t(1645, 1479, 'La franja con “−” va a GND.', 16, 400, GRY)
-t(1645, 1501, 'Al revés puede reventar.', 16, 700, RED)
+legend(80, 180, ((RED, '+5V'), (PSU, '+5V antes del fusible'), (BLK, 'GND'), (V45, '+4,6V (solo lámparas)'), (SDA, 'SDA (datos I²C) → A4'),
+                 (SCL, 'SCL (reloj I²C) → A5'), (IR, 'Control remoto → 2'), (MP3, 'MP3 → 4 y 11')))
+notes(1290, 1180, 1130, ('El fusible cuida los cables: con 10 A disponibles, uno fino se derrite en un corto.',
+                         'Usá cable de 22 AWG o más grueso para los + y los GND.',
+                         'El cable entre cajas, corto: menos de 50 cm. SDA y SCL se llevan mal con los cables largos.',
+                         'La corriente de esta caja y la de la accesoria salen siempre de la misma fuente.',
+                         'Los 12 V y los 4,5 V de antes ya no se usan. No los enchufes acá.'))
+MAIN = svg(2030)
 
-# ---- MOSFET module (used by smoke and saber)
-def mosfet(y, c, name, flag):
+
+# ============================================================ ACCESSORY BOX
+title('Vader, caja accesoria: qué cable va dónde')
+RXP, RXG = 1090, 1145
+OUT = '#f1f5ea'
+rect(1935, 150, 630, 1660, OUT, '#b9c7a2', 3, 18, 'stroke-dasharray="12 8"'); t(1960, 190, 'AFUERA DE LA CAJA', 22, 800, '#4d6b1f')
+rails((RXP, PSU, 200, 1615, '+5V', 1072, 64, '#fff'), (RXG, BLK, 200, 1592, 'GND', 1154, 64, '#fff'))
+def ps(y, *p): wire(PSU, (RXP, y), *p); dot(RXP, y, PSU)
+def rg(y, *p): wire(BLK, (RXG, y), *p); dot(RXG, y, BLK)
+def dash(*p):
+    """A negative that a MOSFET switches: not GND."""
+    wire(BLK, *p); a('<polyline points="' + ' '.join(f'{x},{y}' for x, y in p) + '" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="9 9"/>')
+def branch(y, amps, *p, dy=-28):
+    """+5V rail, fuse, and the rest of the wire already protected."""
+    ps(y, (1250, y)); wire(RED, (1250, y), *p); fuse(1250, y, amps, dy=dy)
+def mosfet(y, c, name):
     rect(1400, y, 330, 130, '#1f4fb5', '#0f2c6b', 3, 6)
     pin(1420, y+40, c); pin(1420, y+85, BLK); t(1440, y+46, 'TRIG', 15, 800, '#fff'); t(1440, y+91, 'GND', 15, 800, '#fff')
     for x in (1505, 1555): rect(x, y+36, 40, 56, '#1d1d1f', '#000', 2, 4)
     for y0, ny, sy, ns in ((y+2, y+46, y+20, ('OUT−', 'OUT+')), (y+76, y+90, y+110, ('VIN−', 'VIN+'))):
         rect(1608, y0, 114, 52, '#2f86d8', '#0f2c6b', 2, 4)
         for x, n in zip((1640, 1690), ns): circ(x, sy, 13, '#d5d8dc', GRY); t(x, ny, n, 12.5, 800, '#fff', 'middle')
-    t(1410, y-14, name, 21, 800); t(1410, y-38, flag, 15, 700, '#4d6b1f')
-def mosfet_wires(y, c, ysup):
-    go(y+85, (1420, y+85)); go(y+152, (1640, y+152), (1640, y+112)); wire(PSU, (1360, ysup), (1690, ysup), (1690, y+112), bg=OPT)
-    wire(BLK, (1640, y+18), (1640, y-36), (1830, y-36), (1830, y+35), (1890, y+35), bg=OPT)
-    a(f'<polyline points="1640,{y+18} 1640,{y-36} 1830,{y-36} 1830,{y+35} 1890,{y+35}" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="9 9"/>')
-    wire(PSU, (1690, y+18), (1690, y-14), (1795, y-14), (1795, y+75), (1890, y+75), bg=OPT)
+    t(1410, y-14, name, 21, 800)
+def mosfet_wires(y, ysup):
+    rg(y+85, (1420, y+85)); rg(y+152, (1640, y+152), (1640, y+112)); wire(RED, (1340, ysup), (1690, ysup), (1690, y+112))
 
-# ---- Smoke: fan + humidifier
-go(1625, (1420, 1625)); go(1695, (1420, 1695))
-ps(2005, (1360, 2005)); wire(PSU, (1360, 2005), (1360, 1660), (1420, 1660), bg=OPT); fuse(1300, 2005, '3 A', OPT, 28)
-t(1410, 1562, 'Ventilador (L9110)', 21, 800); t(1610, 1562, 'ENABLE_SMOKE', 15, 700, '#4d6b1f')
-rect(1400, 1572, 190, 142, '#b3261e', '#6d120d', 3, 6)
-for y, c, n in ((1590, FAN, 'INB'), (1625, BLK, 'INA'), (1660, PSU, 'VCC'), (1695, BLK, 'GND')): pin(1420, y, c); t(1440, y+6, n, 16, 800, '#fff')
-wire('#777', (1590, 1625), (1700, 1625), bg=OPT); wire('#777', (1590, 1660), (1700, 1660), bg=OPT)
-circ(1750, 1643, 58, '#2b2b2e', '#000', 3)
-for rr in (0, 90, 180, 270): a(f'<ellipse cx="1750" cy="1617" rx="13" ry="25" fill="#868e96" transform="rotate({rr+20} 1750 1643)"/>')
-circ(1750, 1643, 10, '#ddd')
-t(1835, 1628, 'INB al pin 9. INA va directo a GND.', 17, 700); t(1835, 1653, 'Si sopla al revés, cambiá entre sí INA e INB.', 16, 400, GRY)
-y = 1830
-mosfet_wires(y, HUM, 2005); wire(HUM, (1200, y+40), (1420, y+40), bg=OPT); mosfet(y, HUM, 'MOSFET D4184', 'ENABLE_SMOKE')
-rect(1880, y, 130, 110, '#e7f5ff', '#1971c2', 3, 14); circ(1955, y+55, 27, '#a5d8ff', '#1971c2', 3); t(1896, y+42, '−', 22, 800); t(1896, y+82, '+', 22, 800, PSU)
-t(2035, y+22, 'Humidificador de 5 V', 19, 800); t(2035, y+48, 'El − va a OUT− del módulo, nunca a GND:', 16, 700, RED); t(2035, y+70, 'si no, queda siempre prendido.', 16, 700, RED)
-t(2035, y+96, 'Los nombres están impresos atrás del módulo.', 16, 400, GRY)
+# ---- 5V in, 5V out to the main box, I2C
+ps(202, (320, 202)); rg(242, (320, 242)); socket(80, 170, 260, ((202, PSU, '+5V'), (242, BLK, 'GND')), 'Fuente de 5 V, 10 A')
+t(80, 304, 'Usá una ficha de 10 A o más. El enchufe redondo', 16, 400, GRY); t(80, 326, 'común suele aguantar solo 5 A.', 16, 400, GRY)
+wire(SDA, (578, 604), (320, 604)); wire(SCL, (578, 636), (320, 636))
+ps(1040, (640, 1040)); wire(RED, (640, 1040), (430, 1040), (430, 676), (320, 676)); fuse(640, 1040, '3 A')
+rg(1072, (400, 1072), (400, 716), (320, 716))
+socket(80, 570, 260, ((604, SDA, 'SDA'), (636, SCL, 'SCL'), (676, RED, '+5V'), (716, BLK, 'GND')), 'Caja principal: 4 pines')
+t(80, 780, 'Un solo cable de 4 hilos.', 16, 400, GRY)
 
-dot(1360, 2005, PSU)
+# ---- Nano: power and signals
+wire(BLK, (578, 796), (495, 796), (495, 972), (RXG, 972)); dot(RXG, 972, BLK)
+wire(STR, (782, 572), (944, 572), (944, 290), (1980, 290))
+wire(REA, (782, 540), (866, 540), (866, 640), (1980, 640))
+wire(HUM, (782, 636), (840, 636), (840, 820), (1420, 820))
+wire(FAN, (782, 476), (892, 476), (892, 1100), (1420, 1100))
+wire(SAB, (782, 444), (918, 444), (918, 1480), (1420, 1480))
+wire(IR, (782, 700), (814, 700), (814, 1320), (1980, 1320))
 
-# ---- Lightsaber
-y = 2110
-ps(2285, (1360, 2285)); mosfet_wires(y, SAB, 2285); fuse(1300, 2285, '1 A', OPT, 28)
-wire(SAB, (1200, y+40), (1420, y+40), bg=OPT); mosfet(y, SAB, 'MOSFET D4184', 'ENABLE_LIGHTSABER')
-wire(BLK, (1880, y+35), (1980, y+35), bg=OPT); a(f'<path d="M1830,{y+35} H1980" stroke="#fff" stroke-width="2.5" stroke-dasharray="9 9"/>')
-wire(PSU, (1880, y+75), (2540, y+75), (2540, y+35), (2520, y+35), bg=OPT)
-rect(1980, y+21, 540, 28, '#ffe3e3', '#e64980', 3, 14); rect(2002, y+31, 496, 8, '#ff6b6b', '#fff', 1, 4)
-rect(1870, y+62, 84, 26, '#e8cfa0', '#8a6d3b', 2, 11); tag(1912, y+112, 'R', '#8a6d3b', 34); 
-t(1980, y+6, 'Filamento LED de 3 V', 19, 800)
-t(1980, y+112, 'La resistencia R es obligatoria. Su valor sale de medir', 16, 700, RED); t(1980, y+134, 'cuánta corriente toma hoy el sable con sus 3 V.', 16, 700, RED)
+# ---- front strip
+branch(325, '3 A', (1980, 325)); rg(360, (1980, 360)); resistor(1440, 290, (V45, V45, '#7a4a1e', '#d4a017'), '330 Ω', STR)
+wire(RED, (1560, 325), (1560, 425)); dot(1560, 325, RED); wire(BLK, (1605, 360), (1605, 425)); dot(1605, 360, BLK)
+rect(1541, 420, 84, 74, '#23395d', '#111', 2, 8); a('<rect x="1595" y="421" width="24" height="72" fill="#d9dee7"/>')
+for y in (436, 457, 478): a(f'<rect x="1601" y="{y-2}" width="12" height="4" fill="#111"/>')
+t(1563, 466, '+', 26, 800, '#fff', 'middle')
+t(1645, 440, 'Capacitor, 1000 µF', 18, 800); t(1645, 463, 'La franja con “−” va a GND.', 16, 400, GRY); t(1645, 485, 'Al revés puede reventar.', 16, 700, RED)
+t(1960, 236, 'Tira delantera, RGBW, 55 LED: 3 pines', 21, 800)
+def strip(x, y, w, pins):
+    rect(1970, pins[0][0]-24, 84, pins[-1][0]-pins[0][0]+48, '#2b2b2e', '#000', 2, 6)
+    for yy, n in pins: t(2012, yy+6, n, 16, 800, '#fff', 'middle')
+    rect(x, y, w, 84, '#f5f2ea', '#999', 2, 4)
+    for i in range(int((w-20)//54)): cx = x+38+i*54; rect(cx-18, y+24, 36, 36, '#fff', '#777', 2, 4); circ(cx, y+42, 12, ['#ff922b', '#ff4d4d'][i % 2], '#888', 1.5)
+strip(2054, 283, 490, ((290, 'DIN'), (325, '5V'), (360, 'GND')))
 
-# ---- legend
-rect(80, 180, 385, 566, '#fff', '#bbb', 2, 12); t(104, 218, 'Colores', 24, 800)
-for i, (c, n) in enumerate(((PSU, '+5V de la fuente'), (RED, '+5V de la caja principal'), (BLK, 'GND'), (V45, '+4,6V (solo lámparas)'),
-                            (SDA, 'SDA (datos I²C) → A4'), (SCL, 'SCL (reloj I²C) → A5'), (IR, 'Control remoto → 2'), (MP3, 'MP3 → 4 y 11'),
-                            (FAN, 'Ventilador → 9'), (HUM, 'Humidificador → 7'), (SAB, 'Sable → 6'), (STR, 'Datos de la tira → P1'))):
-    y = 254+i*34; a(f'<line x1="108" x2="158" y1="{y}" y2="{y}" stroke="{c}" stroke-width="8" stroke-linecap="round"/>'); t(176, y+6, n, 18)
-dot(133, 674, BLK); t(176, 680, 'Con puntito: unidos', 18)
-a(f'<path d="M108,718 H158" stroke="{RED}" stroke-width="7"/><path d="M133,698 V738" stroke="#fff" stroke-width="15"/><path d="M133,698 V738" stroke="{SDA}" stroke-width="7"/>')
-t(176, 724, 'Sin puntito: solo se cruzan', 18)
-# ---- notes
-rect(80, 2040, 830, 250, '#fff', '#bbb', 2, 12)
-t(104, 2078, 'Para tener en cuenta', 23, 800)
-for i, n in enumerate(('Los fusibles cuidan los cables: con 10 A disponibles, uno fino se derrite en un corto.',
-                       'Usá cable de 22 AWG o más grueso para los + y los GND.',
-                       'Negro con rayas: el − que corta el MOSFET. No es GND.',
-                       'Prendé todas las cajas juntas. Una enchufada pero apagada puede frenar las lámparas.',
-                       'Los 12 V, los 4,5 V y los 3 V de antes ya no se usan. No los enchufes acá.',
-                       'El LED del humo está en la lista de materiales, pero ningún pin lo maneja.')): t(104, 2112+i*31, n, 17)
+# ---- fire module
+rect(1955, 520, 590, 900, '#fffaf0', '#e8590c', 3, 14); t(2070, 556, 'Módulo fuego', 24, 800, '#a33a00'); t(2240, 556, 'un solo cable de 6 hilos', 17, 400, GRY)
+branch(590, '3 A', (1980, 590)); wire(RED, (1340, 590), (1340, 1215)); dot(1340, 590, RED); resistor(1440, 640, (V45, V45, '#7a4a1e', '#d4a017'), '330 Ω', REA)
+rg(690, (1980, 690))
+mosfet_wires(780, 960); dot(1340, 960, RED); dash((1640, 798), (1640, 740), (1980, 740)); mosfet(780, HUM, 'MOSFET del vapor')
+mosfet_wires(1060, 1240); wire(RED, (1340, 1215), (1340, 1240), (1400, 1240)); dash((1640, 1078), (1640, 1020), (1980, 1020)); mosfet(1060, FAN, 'MOSFET ventilador')
+t(1745, 880, 'OUT+ queda', 15, 400, GRY); t(1745, 900, 'sin cable.', 15, 400, GRY); t(1745, 1160, 'OUT+ queda', 15, 400, GRY); t(1745, 1180, 'sin cable.', 15, 400, GRY)
+FM = '#fffaf0'
+wire(RED, (2020, 590), (2085, 590), (2085, 1110), (2230, 1110), bg=FM); wire(RED, (2085, 610), (2150, 610), bg=FM); dot(2085, 610, RED); wire(RED, (2085, 800), (2150, 800), bg=FM); dot(2085, 800, RED)
+wire(REA, (2020, 640), (2150, 640), bg=FM); wire(BLK, (2020, 690), (2115, 690), (2115, 1360), (2230, 1360), bg=FM); wire(BLK, (2115, 670), (2115, 690), bg=FM); wire(BLK, (2115, 670), (2150, 670), bg=FM); dot(2115, 690, BLK)
+wire(BLK, (2020, 740), (2150, 740), bg=FM); wire(BLK, (2020, 1020), (2230, 1020), (2230, 1040), bg=FM); wire(IR, (2020, 1320), (2230, 1320), bg=FM)
+for p in ('2020,740 2150,740', '2020,1020 2230,1020 2230,1040'): a(f'<polyline points="{p}" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="9 9"/>')
+rect(1965, 565, 74, 780, '#2b2b2e', '#000', 2, 8)
+for y, c, n in ((590, RED, '+5V'), (640, REA, 'DIN'), (690, BLK, 'GND'), (740, BLK, 'VAP−'), (1020, BLK, 'VEN−'), (1320, IR, 'AGUA')): pin(1980, y, c, 9); t(1994, y+5, n, 13.5, 800, '#fff')
+rect(2140, 592, 390, 96, '#f5f2ea', '#999', 2, 4)
+for i in range(6): cx = 2200+i*58; rect(cx-18, 622, 36, 36, '#fff', '#777', 2, 4); circ(cx, 640, 12, ['#ff922b', '#ff4d4d'][i % 2], '#888', 1.5)
+t(2140, 710, 'Tira trasera WS2812B, en la ranura', 17, 800)
+rect(2140, 724, 200, 92, '#2b8a3e', '#0b4a1c', 3, 6); t(2160, 747, '−', 22, 800, '#fff'); t(2160, 807, '+', 22, 800, '#fff'); t(2255, 777, 'Placa de vapor', 16, 800, '#fff', 'middle')
+for i in range(3): cx = 2395+i*52; a(f'<path d="M2340,{750+i*18} H{cx} V842" fill="none" stroke="#777" stroke-width="3"/>'); circ(cx, 862, 21, '#e7f5ff', '#1971c2', 3); circ(cx, 862, 8, '#74c0fc', '#1971c2', 1.5)
+t(2140, 850, 'Va en seco. Alimentala por', 16, 400, GRY); t(2140, 872, 'el +5V y el −, sin su USB-C.', 16, 400, GRY); t(2445, 910, 'Discos', 17, 800, an='middle')
+circ(2275, 1075, 56, '#2b2b2e', '#000', 3)
+for rr in (0, 72, 144, 216, 288): a(f'<ellipse cx="2275" cy="1048" rx="12" ry="25" fill="#868e96" transform="rotate({rr+20} 2275 1075)"/>')
+circ(2275, 1075, 12, '#ddd'); t(2350, 1058, 'Ventilador de 5 V,', 17, 800); t(2350, 1080, '2 cables', 17, 800); t(2350, 1106, 'Empuja aire seco', 16, 400, GRY); t(2350, 1127, 'hacia adentro.', 16, 400, GRY)
+rect(2225, 1300, 24, 80, '#dee2e6', '#666', 2, 5); rect(2213, 1318, 48, 34, '#ffe066', '#a68a00', 2, 10); a('<path d="M2140,1392 q15,-9 30,0 t30,0 t30,0 t30,0 t30,0" fill="none" stroke="#4dabf7" stroke-width="4"/>')
+t(2285, 1300, 'Flotante de nivel', 17, 800); t(2285, 1326, 'Con agua tiene que cerrar', 16, 400, GRY); t(2285, 1347, 'el contacto. Si no, dalo vuelta.', 16, 400, GRY)
 
-SVG = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
-       f'font-family="Helvetica,Arial,sans-serif"><rect width="{W}" height="{H}" fill="#fdfdfb"/>\n' + '\n'.join(o) + '\n</svg>\n')
+# ---- lightsaber, Nano 5V from the same fuse
+branch(1615, '1 A', (1340, 1615), dy=28); wire(RED, (1330, 1615), (1330, 1665), (525, 1665), (525, 732), (578, 732)); dot(1330, 1615, RED)
+mosfet_wires(1440, 1615)
+dash((1640, 1458), (1640, 1404), (1830, 1404), (1830, 1505), (2010, 1505)); wire(RED, (1690, 1458), (1690, 1426), (1795, 1426), (1795, 1560), (2550, 1560), (2550, 1505), (2530, 1505))
+mosfet(1440, SAB, 'MOSFET del sable')
+rect(2000, 1491, 535, 28, '#ffe3e3', '#e64980', 3, 14); rect(2020, 1501, 495, 8, '#ff6b6b', '#fff', 1, 4)
+rect(1838, 1547, 84, 26, '#e8cfa0', '#8a6d3b', 2, 11); tag(1880, 1597, 'R', '#8a6d3b', 34)
+t(1960, 1470, 'Sable, filamento LED de 3 V: 2 pines', 21, 800); t(1960, 1604, 'La resistencia R es obligatoria. Su valor sale de medir', 16, 700, RED)
+t(1960, 1626, 'cuánta corriente toma hoy el sable con sus 3 V.', 16, 700, RED)
+t(1960, 1690, 'Cada ficha tiene distinta cantidad de pines: no se', 17, 800); t(1960, 1714, 'pueden confundir. Ninguna es de 5, como las lámparas.', 17, 800)
+
+nano({'A4': SDA, 'A5': SCL, '5V': RED, 'GNDl': BLK, 'D10': SAB, 'D9': FAN, 'D7': REA, 'D6': STR, 'D4': HUM, 'D2': IR}, 'Segundo Nano')
+legend(80, 1200, ((PSU, '+5V antes del fusible'), (RED, '+5V después del fusible'), (BLK, 'GND'), (STR, 'Tira delantera → 6'), (REA, 'Tira trasera → 7'),
+                  (HUM, 'Vapor → 4'), (FAN, 'Ventilador → 9'), (SAB, 'Sable → 10'), (IR, 'Sensor de agua → 2')))
+notes(560, 1705, 1330, ('Negro con rayas: el − que corta un MOSFET. No es GND. Si lo unís a GND, esa parte queda siempre prendida.',
+                       'Los tres MOSFET son módulos D4184. Los nombres OUT y VIN están impresos atrás.',
+                       'La placa de vapor, las fichas y las soldaduras van por encima del nivel del agua. Las cajas, nunca debajo del módulo fuego.',
+                       'Sin sensor de agua conectado no sale vapor: es a propósito, para que los discos no trabajen en seco.',
+                       'El fusible de 3 A del módulo fuego se confirma cuando midas cuánto toman los discos.'))
+ACCESSORY = svg(1950)
 
 
-def export_png():
+def export_png(name, code):
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-        svg, png = Path(tmp, 'wiring.svg'), Path(tmp, 'wiring.png')
-        svg.write_text(SVG, encoding='utf-8')
+        svg, png = Path(tmp, 'd.svg'), Path(tmp, 'd.png')
+        svg.write_text(code, encoding='utf-8')
         # Chrome sometimes doesn't exit on its own: wait for the image, then stop it.
         chrome = subprocess.Popen(
             [CHROME, '--headless', '--disable-gpu', '--hide-scrollbars', f'--user-data-dir={tmp}/profile',
              *os.environ.get('CHROME_FLAGS', '').split(),
-             '--force-device-scale-factor=1.5', f'--window-size={W},{H}', f'--screenshot={png}', svg.as_uri()],
+             '--force-device-scale-factor=1.5', '--window-size=' + re.search(r'width="(\d+)" height="(\d+)"', code).expand(r'\1,\2'), f'--screenshot={png}', svg.as_uri()],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             size = 0
@@ -312,12 +344,13 @@ def export_png():
                 size = now
             else:
                 raise SystemExit('Chrome did not produce the image')
-            PNG.write_bytes(png.read_bytes())
+            (DOCS / name).write_bytes(png.read_bytes())
         finally:
             chrome.terminate()
             chrome.wait(timeout=10)
-    print(f'Done: {PNG}')
+    print(f'Done: {DOCS / name}')
 
 
 if __name__ == '__main__':
-    export_png()
+    export_png('wiring-main.png', MAIN)
+    export_png('wiring-accessory.png', ACCESSORY)
