@@ -158,7 +158,7 @@ The main box needs none. In [`accessory/accessory.ino`](accessory/accessory.ino)
 
 ```cpp
 #define NUM_FRONT 55            // LEDs of the front strip
-#define NUM_REAR 20             // LEDs that fit in the vapor slot
+#define NUM_REAR 60             // LEDs of the rear strip (1 m slot)
 #define HAS_WATER_SENSOR 1      // 0 only if there is no float switch
 const uint8_t fanSpeed = 180;   // 0 to 255
 ```

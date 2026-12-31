@@ -16,10 +16,11 @@
 
 // ---- Things to adjust to your build
 #define NUM_FRONT 55              // LEDs of the front strip
-#define NUM_REAR 20               // PLACEHOLDER: LEDs that fit in the vapor slot
+#define NUM_REAR 60               // LEDs of the rear strip: 1 m slot, 60 per meter
 #define HAS_WATER_SENSOR 1        // 0 only if there is no float switch
 const uint8_t fanSpeed = 180;     // PLACEHOLDER: 0 to 255
 const uint8_t rearBrightness = 255;
+const uint16_t rearMaxMilliamps = 1000; // PLACEHOLDER: leaves room for the discs in their 3 A fuse
 
 // ---- Pins
 #define FRONT_PIN 6
@@ -197,6 +198,20 @@ CRGB flame(uint16_t position)
     return ColorFromPalette(firePalette, index, brightness);
 }
 
+// 60 LEDs at full white would take over 3 A and blow the fire module's fuse.
+// Estimates about 20 mA per color and 1 mA per idle LED, and dims the strip to fit.
+void limitRearCurrent()
+{
+    uint32_t sum = 0;
+    for (uint8_t i = 0; i < NUM_REAR; i++)
+        sum += rear[i].r + rear[i].g + rear[i].b;
+
+    uint16_t colorMilliamps = sum * 20 / 255;
+    uint16_t available = rearMaxMilliamps - NUM_REAR;
+    if (colorMilliamps > available)
+        nscale8(rear, NUM_REAR, (uint32_t)available * 255 / colorMilliamps);
+}
+
 void updateStrips()
 {
     static unsigned long lastFrameMs = 0;
@@ -225,6 +240,7 @@ void updateStrips()
         rear[i] = fireOn ? flame(1000 + i) : CRGB(CRGB::Black);
         rear[i].nscale8(rearBrightness);
     }
+    limitRearCurrent();
 
     // Nothing to redraw while everything stays off.
     static bool wasDark = false;
