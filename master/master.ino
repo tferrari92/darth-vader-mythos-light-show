@@ -7,28 +7,11 @@
 #include <setjmp.h>
 
 // ============================================================
-//  FEATURE FLAGS
-//  ------------------------------------------------------------
-//  The basic build is 4 RGBW lamps + audio, which works with
-//  every flag below set to 0. Turn on the extra hardware you
-//  actually wired up by setting its flag to 1.
-//
-//  You can either edit the defaults here, OR override them at
-//  build time without touching this file (the closest thing to
-//  an "env var" on Arduino), e.g. with arduino-cli:
-//    --build-property "build.extra_flags=-DENABLE_SMOKE=1"
-//  or in platformio.ini:
-//    build_flags = -DENABLE_SMOKE=1
+//  MAIN BOX (Arduino Nano): 4 RGBW lamps + audio + remote.
+//  The strips, the fire module and the lightsaber live in the
+//  accessory box, see accessory/accessory.ino. It is optional: if it
+//  isn't plugged in, the show runs without those effects.
 // ============================================================
-#ifndef ENABLE_FRONT_STRIP
-#define ENABLE_FRONT_STRIP 0 // ATtiny85 NeoPixel front strip (I2C slave)
-#endif
-#ifndef ENABLE_SMOKE
-#define ENABLE_SMOKE 0 // Humidifier + fan
-#endif
-#ifndef ENABLE_LIGHTSABER
-#define ENABLE_LIGHTSABER 0 // Lightsaber
-#endif
 
 // RGBW lamps -- the MultiRGBWLeds library owns the PCA9685 (default 0x40).
 MultiRGBWLeds leds;
@@ -55,21 +38,15 @@ const int keepAliveTrack = 6;
 unsigned long lastKeepAliveMs = 0;
 const unsigned long keepAliveCheckMs = 1000; // how often to re-check play state
 
-// ATtiny I2C Slave Address (front strip)
-#define slaveAddress 0x23
-
-// Humidifier (MOSFET module) -- smoke
-const int humidifierPin = 7;
-
-// Fan (L9110) -- smoke. This pin goes to INB; INA is wired to GND.
-const int fanPin = 9;
-const int fanSpeed = 120; // 0 to 255
-
-// Lightsaber (MOSFET module). Needs a PWM pin that no timer steals: 5 or 6.
-const int saberPin = 6;
-const uint8_t saberStepMs = 2; // 255 steps, so about half a second to ignite
-uint8_t saberLevel = 0;
-uint8_t saberTarget = 0;
+// Accessory box: I2C address and commands. Keep in sync with accessory.ino
+const uint8_t accessoryAddress = 0x23;
+const uint16_t CMD_FRONT_FIRE = 0xAAAA;
+const uint16_t CMD_FRONT_BLUE = 0xBBBB;
+const uint16_t CMD_ALL_OFF = 0xCCCC;
+const uint16_t CMD_FIRE_OFF = 0x1100; // fire module: vapor + fan + rear strip
+const uint16_t CMD_FIRE_ON = 0x1101;
+const uint16_t CMD_SABER_OFF = 0x2200;
+const uint16_t CMD_SABER_ON = 0x2201;
 
 // ------------------------------------------------------------
 //  Interruptible shows
@@ -120,23 +97,9 @@ bool isMappedButton(uint32_t code)
            code == BTN_3 || code == BTN_4 || code == BTN_5;
 }
 
-// Moves the saber one step towards its target. Never blocks.
-void saberTick()
-{
-#if ENABLE_LIGHTSABER
-    static unsigned long lastStepMs = 0;
-    if (saberLevel == saberTarget || millis() - lastStepMs < saberStepMs)
-        return;
-    lastStepMs = millis();
-    saberLevel += (saberLevel < saberTarget) ? 1 : -1;
-    analogWrite(saberPin, saberLevel);
-#endif
-}
-
 // Called by the Arduino core over and over while delay() waits.
 void yield()
 {
-    saberTick();
     if (!showRunning)
         return;
     uint32_t button = readButton();
@@ -148,65 +111,40 @@ void yield()
 }
 
 // ------------------------------------------------------------
-//  Optional-hardware wrappers
-//  These no-op when their feature is disabled, so the show
-//  functions below stay readable and the #if guards live here.
+//  Accessory box
 // ------------------------------------------------------------
 
-// Write a command to the ATtiny front-strip slave. If the strip isn't plugged in
-// nobody answers, and the show just goes on without it.
-void frontStripWrite(uint16_t command)
+// Sends a command. If the box isn't plugged in nobody answers, and the
+// show just goes on without it.
+void accessorySend(uint16_t command)
 {
-#if ENABLE_FRONT_STRIP
-    Wire.beginTransmission(slaveAddress);
-    Wire.write(highByte(command));
-    Wire.write(lowByte(command));
-    if (Wire.endTransmission() == 0)
-        Serial.print("Sent command: 0x");
-    else
-        Serial.print("Front strip not answering. Command: 0x");
+    uint8_t error = 1;
+    for (uint8_t attempt = 0; attempt < 3 && error != 0; attempt++)
+    {
+        Wire.beginTransmission(accessoryAddress);
+        Wire.write(highByte(command));
+        Wire.write(lowByte(command));
+        error = Wire.endTransmission();
+    }
+    Serial.print(error == 0 ? "Sent command: 0x" : "Accessory box not answering. Command: 0x");
     Serial.println(command, HEX);
-#else
-    (void)command;
-#endif
 }
 
 // The original protocol included a 500ms settle delay that the
-// show timings are tuned around -- we keep it even when the strip
-// is disabled so the lamp choreography stays in sync with the audio.
+// show timings are tuned around -- we keep it so the lamp
+// choreography stays in sync with the audio.
 void frontStripSend(uint16_t command)
 {
-    frontStripWrite(command);
+    accessorySend(command);
     delay(500);
 }
 
-// Smoke = humidifier + fan, switched on/off together.
-void smokeOn()
-{
-#if ENABLE_SMOKE
-    analogWrite(fanPin, fanSpeed);
-    digitalWrite(humidifierPin, HIGH);
-#endif
-}
+void smokeOn() { accessorySend(CMD_FIRE_ON); }
+void smokeOff() { accessorySend(CMD_FIRE_OFF); }
 
-void smokeOff()
-{
-#if ENABLE_SMOKE
-    digitalWrite(humidifierPin, LOW);
-    digitalWrite(fanPin, LOW);
-#endif
-}
-
-// The saber fades in and out by itself, see saberTick().
-void saberOn()
-{
-    saberTarget = 255;
-}
-
-void saberOff()
-{
-    saberTarget = 0;
-}
+// The accessory box fades it in and out by itself.
+void saberOn() { accessorySend(CMD_SABER_ON); }
+void saberOff() { accessorySend(CMD_SABER_OFF); }
 
 // ------------------------------------------------------------
 //  Ambient scene
@@ -269,16 +207,8 @@ void setup()
     const uint8_t frontRight[4] = {12, 13, 14, 15};
     const uint8_t backRight[4] = {8, 9, 10, 11};
     leds.begin(backLeft, frontLeft, frontRight, backRight);
-    Wire.setWireTimeout(3000, true); // never hang if a cable comes loose
-
-#if ENABLE_SMOKE
-    pinMode(humidifierPin, OUTPUT);
-    pinMode(fanPin, OUTPUT);
-#endif
-
-#if ENABLE_LIGHTSABER
-    pinMode(saberPin, OUTPUT);
-#endif
+    Wire.setWireTimeout(25000, true); // never hang if a cable comes loose
+    accessorySend(CMD_ALL_OFF);       // in case only this box was reset
 
     // Power-on default: rig rests in the ambient scene.
     returnToAmbient(); 
@@ -308,16 +238,12 @@ void stopEverything()
 {
     Serial.println("Stop");
     player.stop();
-    smokeOff();
-    saberOff();
-    frontStripWrite(0xCCCC);
+    accessorySend(CMD_ALL_OFF);
     leds.resetAllPositions();
 }
 
 void loop()
 {
-    saberTick();
-
     // Keep the audio amp awake. If nothing is playing, (re)start the looping
     // keep-alive tone. Throttled so we don't spam the player over serial.
     unsigned long tNow = millis();
@@ -412,7 +338,7 @@ void iDidOriginal()
         LampPosition::FrontRight, LampColor::White, 6,
         LampPosition::BackRight, LampColor::Red, 10);
 
-    frontStripSend(0xAAAA); // Has a 500ms delay (kept for audio sync)... + 0.5 = 17.5
+    frontStripSend(CMD_FRONT_FIRE); // Has a 500ms delay (kept for audio sync)... + 0.5 = 17.5
 
     delay(1800); // + 1.8 = 19.3
 
@@ -461,7 +387,7 @@ void iDidCumbia()
         LampPosition::FrontRight, LampColor::Indigo, 10,
         LampPosition::BackRight, LampColor::Indigo, 10);
 
-    frontStripSend(0xBBBB); // Has a 500ms delay (kept for audio sync)
+    frontStripSend(CMD_FRONT_BLUE); // Has a 500ms delay (kept for audio sync)
 
     delay(164);
 
@@ -506,7 +432,7 @@ void iDidLofi()
         LampPosition::FrontRight, LampColor::Magenta, 10,
         LampPosition::BackRight, LampColor::Magenta, 10);
 
-    frontStripSend(0xBBBB); // Has a 500ms delay (kept for audio sync)... + 0.5 = 17.5
+    frontStripSend(CMD_FRONT_BLUE); // Has a 500ms delay (kept for audio sync)... + 0.5 = 17.5
 }
 
 void iDidMetal()
@@ -519,7 +445,7 @@ void iDidMetal()
         LampPosition::FrontRight, LampColor::Red, 10,
         LampPosition::BackRight, LampColor::Red, 10);
 
-    frontStripSend(0xAAAA); // Has a 500ms delay (kept for audio sync)... + 0.5 = 17.5
+    frontStripSend(CMD_FRONT_FIRE); // Has a 500ms delay (kept for audio sync)... + 0.5 = 17.5
 }
 
 void forWhomTheBellTolls()

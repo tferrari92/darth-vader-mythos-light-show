@@ -4,11 +4,12 @@ An IR-remote-driven light-and-effects show for a Darth Vader Mythos statue, buil
 Arduino Nano. Each track on the remote triggers a choreographed routine synchronized to
 music played from a DY-SV5W MP3 module.
 
-The **basic build is 4 RGBW lamps + audio** — that's all you need to run the show. Three
-extra effects are **optional** and toggled with feature flags (see
-[Configuration](#configuration)): a NeoPixel front strip, smoke (humidifier + fan), and the
-lightsaber. With every flag off, the sketch runs the lamps and audio standalone — it does
-**not** talk to the ATtiny85 or switch anything else.
+It is split into two boxes:
+
+- **Main box: 4 RGBW lamps + audio + remote.** That's all you need to run the show.
+- **Accessory box** *(optional)*: the front LED strip, the "fire" module (vapor, fan and a rear LED
+  strip that lights it) and the lightsaber. Plug it in and the shows use it; without it, they run the same
+  with just the lamps and the audio. There is nothing to configure.
 
 ## Demo
 
@@ -23,26 +24,31 @@ lightsaber. With every flag off, the sketch runs the lamps and audio standalone 
     (crossfade, set, side-to-side, spin, flash). *(always on)*
   - Plays audio from a **DY-SV5W** MP3 module (SoftwareSerial). *(always on)*
   - Reads an **IR remote** to select tracks, also in the middle of a show. *(always on)*
-  - *Optional:* switches a **smoke** rig (humidifier through a MOSFET + fan H-bridge) and
-    fades a **lightsaber** in and out through another MOSFET.
-  - *Optional:* sends I²C commands to the ATtiny85 front-strip slave:
-    `0xAAAA` → fire animation, `0xBBBB` → blue animation, `0xCCCC` → off. If the strip isn't plugged in, the
-    show goes on without it.
+  - Sends the accessory box its commands over I²C. If nobody answers, the show goes on.
 
-- **Slave — ATtiny85** ([`attiny85/attiny85.ino`](attiny85/attiny85.ino)) *(optional — front strip)*
-  - Drives a **55-LED WS2812B NeoPixel strip** with FastLED, running a Perlin-noise fire
-    effect or a solid blue fill on command. Offloaded to its own MCU so the blocking LED
-    timing doesn't disrupt the master's choreography.
-  - [`FastLED_RGBW.h`](attiny85/FastLED_RGBW.h) adds RGBW support to FastLED
+- **Accessory box — second Arduino Nano** ([`accessory/accessory.ino`](accessory/accessory.ino)) *(optional)*
+  - Drives the **55-LED RGBW front strip** and the **WS2812B rear strip** with FastLED, running a
+    Perlin-noise fire effect or a solid blue fill.
+  - Switches the **ultrasonic discs**, the **fan** and the **lightsaber** through MOSFET modules. The
+    lightsaber fades in and out.
+  - Reads a **float switch**: with no water, or with the sensor unplugged, there is no vapor. It is meant to
+    keep the discs from running dry. The vapor also stops by itself after 2 minutes.
+  - It has its own microcontroller so the LED timing doesn't disturb the main box's choreography.
+  - [`FastLED_RGBW.h`](accessory/FastLED_RGBW.h) adds RGBW support to FastLED
     (credit: Jim Bumgardner & David Madison).
-  - Only needed if you enable the front strip; otherwise you can ignore the `attiny85/` sketch.
+
+| Command | Action |
+|---------|--------|
+| `0xAAAA` / `0xBBBB` | Front strip: fire / blue |
+| `0x1101` / `0x1100` | Fire module on / off |
+| `0x2201` / `0x2200` | Lightsaber on / off |
+| `0xCCCC` | Everything off |
 
 ## Bill of materials
 
-Build the **Basic** set first; add any of the optional modules later (each maps to a
-[feature flag](#configuration)).
+Build the main box first; add the accessory box, and only the effects you want, later.
 
-### Basic — 4 lamps + audio
+### Main box — 4 lamps + audio
 - Arduino Nano (ATmega328P). An Uno works too, with the same pins
 - [PCA9685 16-channel PWM driver](https://a.co/d/0jiwvAFP)
 - [4× RGBW LED lamps (common-anode)](https://a.co/d/08rguR4Z)
@@ -54,7 +60,7 @@ Build the **Basic** set first; add any of the optional modules later (each maps 
 - [5V 10A power supply](https://a.co/d/0ai2ccZ6) — the only one, it feeds everything
 - 1N5822 Schottky diode — drops the 5 V to about 4.6 V for the lamps
 - 1 kΩ and 2 kΩ resistors
-- One in-line fuse per box: 2 A for this set, 3 A for the strip, 3 A for the smoke, 1 A for the lightsaber
+- 2 A fuse and holder
 
 #### Optional / Quality of life Items
   - [Lever Wire Connectors](https://a.co/d/073DuDCG)
@@ -63,31 +69,40 @@ Build the **Basic** set first; add any of the optional modules later (each maps 
   - [USB Extensions Cable](https://a.co/d/0bbNSKzB)
   - [Matte Window Film](https://a.co/d/0bbNSKzB)
 
-### Add-on — Front LED strip
-- [Digispark ATtiny85](https://a.co/d/04rXa1Af)
+### Accessory box
+- Arduino Nano (ATmega328P)
+- 3 A, 3 A and 1 A fuses, with holders
+- One D4184 MOSFET module for the vapor, one for the fan and one for the lightsaber
+- Input connector rated for 10 A
+
+### Front LED strip
 - [3.28ft/1m 60 Pixel RGBW (Warm White) Led Strip](https://a.aliexpress.com/_m0XdlDt) — the sketch drives the first 55 pixels
 - 330 Ω resistor and 1000 µF capacitor, 10 V or more
 
-### Add-on — Back smoke (LED + fan + humidifier)
+### Fire module
 - [5V Ultrasonic mist / humidifier module](https://a.aliexpress.com/_m0UEqIB)
-- [5V L9110 Fan Motor Module](https://a.aliexpress.com/_msmvBKT) 
-- LED — _TODO: AliExpress link_
-- D4184 MOSFET module
+- 5 V two-wire fan
+- WS2812B strip, 5 V, waterproof, for the vapor slot, and a 330 Ω resistor
+- Float switch
+- A water container
 
-### Add-on — Lightsaber
+### Lightsaber
 - [3V 260mm White Led Filament](https://a.aliexpress.com/_mP3VffN)
 - Transparent Acrylic Tube
 - UV Resin
-- D4184 MOSFET module
 - A resistor for the filament. **Required:** its value depends on the current the filament draws at 3 V
 
 ## Wiring
 
-Both diagrams (in Spanish) include all the optional modules — wire only the ones you're building.
+The diagrams are in Spanish.
 
-**Which wire goes where**
+**Main box: which wire goes where**
 
-![Illustrated wiring diagram](docs/wiring.png)
+![Main box wiring](docs/wiring-main.png)
+
+**Accessory box: which wire goes where**
+
+![Accessory box wiring](docs/wiring-accessory.png)
 
 **Schematic**
 
@@ -119,57 +134,36 @@ Install via the Arduino IDE Library Manager (or "Add .ZIP Library"):
 > shim) but **silently fails to decode** — buttons do nothing. In the Library
 > Manager, pick a 3.x version (e.g. 3.9.0).
 
-**ATtiny85 front strip (only if `ENABLE_FRONT_STRIP`):**
+**Accessory box:**
 - **FastLED**
 
 `SoftwareSerial` and `Wire` ship with the Arduino core.
 
 ## Configuration
 
-Optional hardware is controlled by feature flags at the top of
-[`master/master.ino`](master/master.ino). Arduino has no runtime env vars, so these are
-compile-time toggles. They default to **off**, so the basic 4-lamp + audio build works
-out of the box.
+The main box needs none. In [`accessory/accessory.ino`](accessory/accessory.ino), adjust these to your build:
 
 ```cpp
-#define ENABLE_FRONT_STRIP 0   // ATtiny85 NeoPixel front strip (I2C slave)
-#define ENABLE_SMOKE       0   // Humidifier + fan
-#define ENABLE_LIGHTSABER  0   // Lightsaber
+#define NUM_FRONT 55            // LEDs of the front strip
+#define NUM_REAR 20             // LEDs that fit in the vapor slot
+#define HAS_WATER_SENSOR 1      // 0 only if there is no float switch
+const uint8_t fanSpeed = 180;   // 0 to 255
 ```
 
-Set a flag to `1` to enable that effect. The flags are wrapped in `#ifndef`, so you can also
-override them at build time **without editing the file** (the closest thing to an "env var"):
-
-```bash
-# arduino-cli
-arduino-cli compile --fqbn arduino:avr:nano master \
-  --build-property "build.extra_flags=-DENABLE_SMOKE=1 -DENABLE_LIGHTSABER=1"
-```
-
-```ini
-; platformio.ini
-build_flags = -DENABLE_FRONT_STRIP=1 -DENABLE_SMOKE=1 -DENABLE_LIGHTSABER=1
-```
-
-Note: the lamp choreography is timed to the audio, so the small settle delays around the
-front-strip commands are preserved even when the strip is disabled — the show stays in sync
-in every configuration.
+The lamp choreography is timed to the audio, so the small settle delays around the front-strip
+commands stay even when the accessory box isn't there.
 
 ## Build & flash
 
 1. Install the dependencies above.
-2. (Optional) Set the [feature flags](#configuration) for any extra hardware you wired up.
-3. **Master:** open [`master/master.ino`](master/master.ino), select **Arduino Nano**, upload.
+2. **Main box:** open [`master/master.ino`](master/master.ino), select **Arduino Nano**, upload.
    Turn the 5 V supply on before plugging in the USB. If the upload fails, try the
    *ATmega328P (Old Bootloader)* processor option.
-4. **Slave (only if you enabled the front strip):** open
-   [`attiny85/attiny85.ino`](attiny85/attiny85.ino), select the ATtiny85 via
-   [ATTinyCore](https://github.com/SpenceKonde/ATTinyCore), upload.
+3. **Accessory box, if you have it:** the same with [`accessory/accessory.ino`](accessory/accessory.ino).
 
 ## Controls
 
-The IR remote maps each track to a routine (timed to the audio). Effects in *italics*
-only fire if their feature flag is enabled. (Button codes are for the bundled NEC remote;
+The IR remote maps each track to a routine (timed to the audio). (Button codes are for the bundled NEC remote;
 if yours differs, read the HEX over Serial at 9600 and update the cases in `master.ino`.)
 
 | Button | Action |
