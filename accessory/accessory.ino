@@ -181,13 +181,20 @@ void updateFire()
 void updateSaber()
 {
     static unsigned long lastStepMs = 0;
-    if (saberLevel == saberTarget || millis() - lastStepMs < saberStepMs)
+    if (saberLevel == saberTarget)
+    {
+        lastStepMs = millis();
+        return;
+    }
+    // Drawing the strips can take longer than a step, so catch up with the clock.
+    unsigned long steps = (millis() - lastStepMs) / saberStepMs;
+    if (steps == 0)
         return;
     lastStepMs = millis();
     if (saberLevel < saberTarget)
-        saberLevel++;
+        saberLevel += min(steps, (unsigned long)(saberTarget - saberLevel));
     else
-        saberLevel--;
+        saberLevel -= min(steps, (unsigned long)(saberLevel - saberTarget));
     analogWrite(saberPin, saberLevel);
 }
 
