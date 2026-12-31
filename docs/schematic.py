@@ -91,8 +91,8 @@ box(1180, 640, 130, 110, 'PS1', 'Fuente de 5 V, 10 A'); xx, yy = rpin(1310, 675,
 w((1340, 675), (1400, 675)); dot(1400, 675); w((1400, 675), (1400, 663)); pwr(1400, 663, '+5V_F'); w((1400, 675), (1430, 675)); fuse(1430, 675, 'F1', '2 A'); w((1480, 675), (1560, 675)); dot(1560, 675); pwr(1560, 675)
 w((1560, 675), (1620, 675)); a('<path class="f" d="M1620,661 V689 L1646,675 Z"/><path class="p" d="M1646,659 V691 M1646,659 h7 v6 M1646,691 h-7 v-6"/>'); w((1646, 675), (1740, 675)); pwr(1740, 675, 'V+')
 t(1633, 645, 'D1', 'r', 'middle'); t(1633, 712, '1N5822 (Schottky)', 'v', 'middle')
-t(1180, 800, '+5V_F: directo de la fuente. +5V: caja principal, después del fusible. V+: lámparas, unos 4,6 V.', 'n')
-t(1180, 824, 'PS1 entra por la caja accesoria, o directo a F1 si no se usa. Todos los GND van unidos.'); t(1180, 846, 'Los USB son para programar, con la fuente prendida.')
+t(1180, 800, '+5V_F: directo de la fuente. +5V: caja principal, después de F1. V+: lámparas, unos 4,6 V.', 'n')
+t(1180, 824, 'Con la caja accesoria, F1 recibe +5V_P en lugar de +5V_F. Todos los GND van unidos.'); t(1180, 846, 'Los USB son para programar, con la fuente prendida.')
 
 # ---- accessory box
 a('<rect class="z" x="45" y="925" width="1910" height="750"/>'); t(65, 952, '<tspan class="r">Caja accesoria</tspan>  (opcional) y lo que se le enchufa')
@@ -120,9 +120,9 @@ t(1420, 1630, 'El − de cada carga va a OUT−, nunca a GND.')
 t(720, 1425, '<tspan class="r">S1</tspan>  Flotante de nivel (módulo fuego)'); net(780, 1470, 'AGUA', 'l'); w((780, 1470), (820, 1470)); a('<circle class="d" cx="820" cy="1470" r="3.8"/><circle class="s" cx="862" cy="1470" r="4"/><path class="p" d="M820,1470 L858,1452"/>'); w((866, 1470), (900, 1470)); gnd(900, 1470)
 t(720, 1520, 'Cerrado = hay agua. Abierto o sin conectar = no sale vapor.')
 # fuses
-t(200, 1425, 'Fusibles', 'n')
-for i, (ref, val, n, what) in enumerate((('F2', '3 A', '+5V_T', 'tira delantera'), ('F3', '3 A', '+5V_FG', 'módulo fuego'), ('F4', '1 A', '+5V_S', 'sable y U5'))):
-    y = 1475 + 62*i; net(260, y, '+5V_F', 'l'); w((260, y), (290, y)); fuse(290, y, ref, val); w((340, y), (370, y)); net(370, y, n); t(460, y+5, what)
+t(200, 1412, 'Fusibles. F5 sale por el conector de 4 pines y sigue a F1', 'n')
+for i, (ref, val, n, what) in enumerate((('F2', '3 A', '+5V_T', 'tira delantera'), ('F3', '3 A', '+5V_FG', 'módulo fuego'), ('F4', '1 A', '+5V_S', 'sable y U5'), ('F5', '3 A', '+5V_P', 'a la caja principal'))):
+    y = 1462 + 58*i; net(260, y, '+5V_F', 'l'); w((260, y), (290, y)); fuse(290, y, ref, val); w((340, y), (370, y)); net(370, y, n); t(460, y+5, what)
 
 SVG = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="ti">
 <title id="ti">Esquema eléctrico de Darth Vader Mythos Light Show</title>

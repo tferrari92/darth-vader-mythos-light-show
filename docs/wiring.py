@@ -95,10 +95,10 @@ def nano(use, name):
             t(tx, y+6, n, 18 if c else 13, 800 if c else 400, '#fff' if c else '#a9c9ee', an)
     t(680, 896, name, 23, 800, an='middle'); t(680, 920, 'El USB es para programarlo,', 16, 400, GRY, 'middle')
     t(680, 941, 'con la fuente ya prendida.', 16, 400, GRY, 'middle')
-def supply(x, y):
-    rect(x, y, 122, 84, '#2b2b2e', '#000', 2, 10); circ(x+32, y+42, 21, BLK, '#888', 3); circ(x+32, y+42, 6, '#d9b44a')
-    rect(x+118, y-2, 98, 88, '#2e9e57', '#14532d', 2, 5)
-    for yy, n in ((y+20, '+'), (y+60, '−')): circ(x+194, yy, 13, '#d5d8dc', GRY); t(x+144, yy+9, n, 27, 800, '#fff', 'middle')
+def socket(x, y, w, pins, title):
+    """Panel connector: pins = ((y, color, name), ...)"""
+    t(x, y-14, title, 23, 800); rect(x, y, w, pins[-1][0]-y+34, '#3a3a3d', '#000', 3, 8)
+    for yy, c, n in pins: pin(x+w-20, yy, c); t(x+w-42, yy+6, n, 17, 800, '#fff', 'end')
 
 # ============================================================ MAIN BOX
 title('Vader, caja principal: qué cable va dónde')
@@ -118,8 +118,8 @@ wire(MP3, (782, 636), (814, 636), (814, 1380), (440, 1380))
 # ---- I2C
 wire(SCL, (578, 636), (500, 636), (500, 180), (876, 180), (876, 350), (1300, 350))
 wire(SDA, (578, 604), (525, 604), (525, 208), (850, 208), (850, 382), (1300, 382))
-wire(SDA, (1000, 382), (1000, 1210), (1310, 1210)); dot(1000, 382, SDA)
-wire(SCL, (1030, 350), (1030, 1245), (1310, 1245)); dot(1030, 350, SCL)
+wire(SDA, (1000, 382), (1000, 1880), (320, 1880)); dot(1000, 382, SDA)
+wire(SCL, (1030, 350), (1030, 1920), (320, 1920)); dot(1030, 350, SCL)
 nano({'A4': SDA, 'A5': SCL, '5V': RED, 'GNDl': BLK, 'D11': MP3, 'D4': MP3, 'D2': IR}, 'Arduino Nano')
 
 # ---- IR receiver
@@ -154,10 +154,10 @@ t(80, 1612, 'RXD al pin 11 y BUSY al pin 4. TXD queda sin cable.', 16, 700)
 t(80, 1636, 'Llavecitas: la 3 en ON, la 1 y la 2 en OFF (modo serie).', 16, 400, GRY)
 t(80, 1660, 'Las dos resistencias bajan la señal del Nano de 5 V a 3,3 V.', 16, 400, GRY)
 
-# ---- 5V input
-supply(120, 1780); t(120, 1756, 'Entrada de 5 V', 23, 800)
-wire(PSU, (314, 1800), (640, 1800)); wire(RED, (640, 1800), (RX5, 1800)); dot(RX5, 1800, RED); rg(1840, (314, 1840)); fuse(640, 1800, '2 A')
-t(120, 1892, 'Viene de la caja accesoria o directo de la fuente de 5 V, 10 A.', 16, 400, GRY)
+# ---- the only cable of this box: power and I2C
+wire(PSU, (320, 1800), (640, 1800)); wire(RED, (640, 1800), (RX5, 1800)); dot(RX5, 1800, RED); rg(1840, (320, 1840)); fuse(640, 1800, '2 A')
+socket(80, 1766, 260, ((1800, PSU, '+5V'), (1840, BLK, 'GND'), (1880, SDA, 'SDA'), (1920, SCL, 'SCL')), 'Un solo conector, de 4 pines')
+t(80, 1984, 'Con la caja accesoria: un cable de 4 hilos. Sin ella: la fuente de 5 V va a este mismo conector, solo a +5V y GND.', 17)
 
 # ---- PCA9685
 t(1290, 200, 'PCA9685', 23, 800); t(1400, 200, '(16 canales)', 16, 400, GRY)
@@ -208,19 +208,14 @@ t(1510, 1010, 'La raya clara del diodo va del lado del PCA9685. Baja los 5 V a u
 t(1510, 1038, 'Va a la bornera verde. De los pines V+ del PCA9685 sale el + de las cuatro lámparas.', 17)
 t(1510, 1066, 'Sin el diodo, las lámparas reciben 5 V y se calientan de más.', 17, 700, RED)
 
-# ---- link to the accessory box
-rect(1290, 1180, 130, 95, '#3a3a3d', '#000', 3, 8)
-for y, c, n in ((1210, SDA, 'SDA'), (1245, SCL, 'SCL')): pin(1310, y, c); t(1332, y+6, n, 17, 800, '#fff')
-t(1445, 1206, 'A la caja accesoria', 23, 800); t(1445, 1234, 'Opcional: sin ella funcionan igual las lámparas, la música y el control.', 17)
-t(1445, 1260, 'Usá un cable corto, de menos de 50 cm.', 17, 400, GRY)
-
 legend(80, 180, ((RED, '+5V'), (PSU, '+5V antes del fusible'), (BLK, 'GND'), (V45, '+4,6V (solo lámparas)'), (SDA, 'SDA (datos I²C) → A4'),
                  (SCL, 'SCL (reloj I²C) → A5'), (IR, 'Control remoto → 2'), (MP3, 'MP3 → 4 y 11')))
-notes(1290, 1360, 1130, ('El fusible cuida los cables: con 10 A disponibles, uno fino se derrite en un corto.',
-                         'Usá cable de 22 AWG o más grueso para los + y los GND, y de 18 AWG para el que trae los 5 V a la caja.',
+notes(1290, 1180, 1130, ('El fusible cuida los cables: con 10 A disponibles, uno fino se derrite en un corto.',
+                         'Usá cable de 22 AWG o más grueso para los + y los GND.',
+                         'El cable entre cajas, corto: menos de 50 cm. SDA y SCL se llevan mal con los cables largos.',
                          'La corriente de esta caja y la de la accesoria salen siempre de la misma fuente.',
                          'Los 12 V y los 4,5 V de antes ya no se usan. No los enchufes acá.'))
-MAIN = svg(1940)
+MAIN = svg(2030)
 
 
 # ============================================================ ACCESSORY BOX
@@ -249,17 +244,16 @@ def mosfet_wires(y, ysup):
     rg(y+85, (1420, y+85)); rg(y+152, (1640, y+152), (1640, y+112)); wire(RED, (1340, ysup), (1690, ysup), (1690, y+112))
 
 # ---- 5V in, 5V out to the main box, I2C
-t(80, 164, 'Entrada: fuente de 5 V, 10 A', 23, 800); rect(80, 178, 260, 88, '#3a3a3d', '#000', 3, 8); ps(202, (320, 202)); rg(242, (320, 242))
-t(80, 294, 'Usá una ficha de 10 A o más. El enchufe redondo', 16, 400, GRY); t(80, 316, 'común suele aguantar solo 5 A.', 16, 400, GRY)
-t(80, 560, 'A la caja principal', 23, 800)
-rect(80, 574, 260, 92, '#3a3a3d', '#000', 3, 8); rect(80, 1008, 260, 88, '#3a3a3d', '#000', 3, 8)
+ps(202, (320, 202)); rg(242, (320, 242)); socket(80, 170, 260, ((202, PSU, '+5V'), (242, BLK, 'GND')), 'Fuente de 5 V, 10 A')
+t(80, 304, 'Usá una ficha de 10 A o más. El enchufe redondo', 16, 400, GRY); t(80, 326, 'común suele aguantar solo 5 A.', 16, 400, GRY)
 wire(SDA, (578, 604), (320, 604)); wire(SCL, (578, 636), (320, 636))
-ps(1036, (320, 1036)); rg(1068, (320, 1068))
-for y, c, n in ((604, SDA, 'SDA'), (636, SCL, 'SCL'), (1036, PSU, '+5V'), (1068, BLK, 'GND'), (202, PSU, '+5V'), (242, BLK, 'GND')): pin(320, y, c); t(298, y+6, n, 17, 800, '#fff', 'end')
-t(80, 992, 'Salida de 5 V a la caja principal', 23, 800); t(80, 1124, 'Cable de 18 AWG. Su fusible está en la otra caja.', 16, 400, GRY)
+ps(1040, (640, 1040)); wire(RED, (640, 1040), (430, 1040), (430, 676), (320, 676)); fuse(640, 1040, '3 A')
+rg(1072, (400, 1072), (400, 716), (320, 716))
+socket(80, 570, 260, ((604, SDA, 'SDA'), (636, SCL, 'SCL'), (676, RED, '+5V'), (716, BLK, 'GND')), 'Caja principal: 4 pines')
+t(80, 780, 'Un solo cable de 4 hilos.', 16, 400, GRY)
 
 # ---- Nano: power and signals
-wire(BLK, (578, 796), (495, 796), (495, 1000), (RXG, 1000)); dot(RXG, 1000, BLK)
+wire(BLK, (578, 796), (495, 796), (495, 972), (RXG, 972)); dot(RXG, 972, BLK)
 wire(STR, (782, 572), (944, 572), (944, 290), (1980, 290))
 wire(REA, (782, 540), (866, 540), (866, 640), (1980, 640))
 wire(HUM, (782, 636), (840, 636), (840, 820), (1420, 820))
@@ -274,7 +268,7 @@ rect(1541, 420, 84, 74, '#23395d', '#111', 2, 8); a('<rect x="1595" y="421" widt
 for y in (436, 457, 478): a(f'<rect x="1601" y="{y-2}" width="12" height="4" fill="#111"/>')
 t(1563, 466, '+', 26, 800, '#fff', 'middle')
 t(1645, 440, 'Capacitor, 1000 µF', 18, 800); t(1645, 463, 'La franja con “−” va a GND.', 16, 400, GRY); t(1645, 485, 'Al revés puede reventar.', 16, 700, RED)
-t(1960, 236, 'Tira delantera, RGBW, 55 LED', 21, 800)
+t(1960, 236, 'Tira delantera, RGBW, 55 LED: 3 pines', 21, 800)
 def strip(x, y, w, pins):
     rect(1970, pins[0][0]-24, 84, pins[-1][0]-pins[0][0]+48, '#2b2b2e', '#000', 2, 6)
     for yy, n in pins: t(2012, yy+6, n, 16, 800, '#fff', 'middle')
@@ -283,7 +277,7 @@ def strip(x, y, w, pins):
 strip(2054, 283, 490, ((290, 'DIN'), (325, '5V'), (360, 'GND')))
 
 # ---- fire module
-rect(1955, 520, 590, 900, '#fffaf0', '#e8590c', 3, 14); t(2070, 556, 'Módulo fuego', 24, 800, '#a33a00'); t(2240, 556, '(cable de 6 hilos)', 17, 400, GRY)
+rect(1955, 520, 590, 900, '#fffaf0', '#e8590c', 3, 14); t(2070, 556, 'Módulo fuego', 24, 800, '#a33a00'); t(2240, 556, 'un solo cable de 6 hilos', 17, 400, GRY)
 branch(590, '3 A', (1980, 590)); wire(RED, (1340, 590), (1340, 1215)); dot(1340, 590, RED); resistor(1440, 640, (V45, V45, '#7a4a1e', '#d4a017'), '330 Ω', REA)
 rg(690, (1980, 690))
 mosfet_wires(780, 960); dot(1340, 960, RED); dash((1640, 798), (1640, 740), (1980, 740)); mosfet(780, HUM, 'MOSFET del vapor')
@@ -315,9 +309,9 @@ dash((1640, 1458), (1640, 1404), (1830, 1404), (1830, 1505), (2010, 1505)); wire
 mosfet(1440, SAB, 'MOSFET del sable')
 rect(2000, 1491, 535, 28, '#ffe3e3', '#e64980', 3, 14); rect(2020, 1501, 495, 8, '#ff6b6b', '#fff', 1, 4)
 rect(1838, 1547, 84, 26, '#e8cfa0', '#8a6d3b', 2, 11); tag(1880, 1597, 'R', '#8a6d3b', 34)
-t(1960, 1470, 'Sable: filamento LED de 3 V', 21, 800); t(1960, 1604, 'La resistencia R es obligatoria. Su valor sale de medir', 16, 700, RED)
+t(1960, 1470, 'Sable, filamento LED de 3 V: 2 pines', 21, 800); t(1960, 1604, 'La resistencia R es obligatoria. Su valor sale de medir', 16, 700, RED)
 t(1960, 1626, 'cuánta corriente toma hoy el sable con sus 3 V.', 16, 700, RED)
-t(1960, 1690, 'Usá fichas distintas para cada salida, y ninguna', 17, 800); t(1960, 1714, 'igual a las de 5 pines de las lámparas.', 17, 800)
+t(1960, 1690, 'Cada ficha tiene distinta cantidad de pines: no se', 17, 800); t(1960, 1714, 'pueden confundir. Ninguna es de 5, como las lámparas.', 17, 800)
 
 nano({'A4': SDA, 'A5': SCL, '5V': RED, 'GNDl': BLK, 'D10': SAB, 'D9': FAN, 'D7': REA, 'D6': STR, 'D4': HUM, 'D2': IR}, 'Segundo Nano')
 legend(80, 1200, ((PSU, '+5V antes del fusible'), (RED, '+5V después del fusible'), (BLK, 'GND'), (STR, 'Tira delantera → 6'), (REA, 'Tira trasera → 7'),

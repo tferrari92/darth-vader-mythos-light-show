@@ -219,8 +219,8 @@ text{font-family:Helvetica,Arial,sans-serif;font-size:14px;fill:#222}
 <text class="n" x="1740" y="647" text-anchor="middle">V+</text>
 <text class="r" x="1633" y="645" text-anchor="middle">D1</text>
 <text class="v" x="1633" y="712" text-anchor="middle">1N5822 (Schottky)</text>
-<text class="n" x="1180" y="800" text-anchor="start">+5V_F: directo de la fuente. +5V: caja principal, después del fusible. V+: lámparas, unos 4,6 V.</text>
-<text class="v" x="1180" y="824" text-anchor="start">PS1 entra por la caja accesoria, o directo a F1 si no se usa. Todos los GND van unidos.</text>
+<text class="n" x="1180" y="800" text-anchor="start">+5V_F: directo de la fuente. +5V: caja principal, después de F1. V+: lámparas, unos 4,6 V.</text>
+<text class="v" x="1180" y="824" text-anchor="start">Con la caja accesoria, F1 recibe +5V_P en lugar de +5V_F. Todos los GND van unidos.</text>
 <text class="v" x="1180" y="846" text-anchor="start">Los USB son para programar, con la fuente prendida.</text>
 <rect class="z" x="45" y="925" width="1910" height="750"/>
 <text class="v" x="65" y="952" text-anchor="start"><tspan class="r">Caja accesoria</tspan>  (opcional) y lo que se le enchufa</text>
@@ -434,38 +434,49 @@ text{font-family:Helvetica,Arial,sans-serif;font-size:14px;fill:#222}
 <polyline class="w" points="892.5,1487 907.5,1487"/>
 <polyline class="w" points="897,1492 903,1492"/>
 <text class="v" x="720" y="1520" text-anchor="start">Cerrado = hay agua. Abierto o sin conectar = no sale vapor.</text>
-<text class="n" x="200" y="1425" text-anchor="start">Fusibles</text>
-<path class="l" d="M260,1475 l-8,-10 h-55.0 v20 h55.0 Z"/>
-<text class="n" x="224.5" y="1479.5" text-anchor="middle">+5V_F</text>
-<polyline class="w" points="260,1475 290,1475"/>
-<rect class="s" x="290" y="1467" width="50" height="16"/>
-<polyline class="w" points="290,1475 340,1475"/>
-<text class="r" x="315.0" y="1461" text-anchor="middle">F2</text>
-<text class="v" x="315.0" y="1499" text-anchor="middle">3 A</text>
-<polyline class="w" points="340,1475 370,1475"/>
-<path class="l" d="M370,1475 l8,-10 h55.0 v20 h-55.0 Z"/>
-<text class="n" x="405.5" y="1479.5" text-anchor="middle">+5V_T</text>
-<text class="v" x="460" y="1480" text-anchor="start">tira delantera</text>
-<path class="l" d="M260,1537 l-8,-10 h-55.0 v20 h55.0 Z"/>
-<text class="n" x="224.5" y="1541.5" text-anchor="middle">+5V_F</text>
-<polyline class="w" points="260,1537 290,1537"/>
-<rect class="s" x="290" y="1529" width="50" height="16"/>
-<polyline class="w" points="290,1537 340,1537"/>
-<text class="r" x="315.0" y="1523" text-anchor="middle">F3</text>
-<text class="v" x="315.0" y="1561" text-anchor="middle">3 A</text>
-<polyline class="w" points="340,1537 370,1537"/>
-<path class="l" d="M370,1537 l8,-10 h63.199999999999996 v20 h-63.199999999999996 Z"/>
-<text class="n" x="409.6" y="1541.5" text-anchor="middle">+5V_FG</text>
-<text class="v" x="460" y="1542" text-anchor="start">módulo fuego</text>
-<path class="l" d="M260,1599 l-8,-10 h-55.0 v20 h55.0 Z"/>
-<text class="n" x="224.5" y="1603.5" text-anchor="middle">+5V_F</text>
-<polyline class="w" points="260,1599 290,1599"/>
-<rect class="s" x="290" y="1591" width="50" height="16"/>
-<polyline class="w" points="290,1599 340,1599"/>
-<text class="r" x="315.0" y="1585" text-anchor="middle">F4</text>
-<text class="v" x="315.0" y="1623" text-anchor="middle">1 A</text>
-<polyline class="w" points="340,1599 370,1599"/>
-<path class="l" d="M370,1599 l8,-10 h55.0 v20 h-55.0 Z"/>
-<text class="n" x="405.5" y="1603.5" text-anchor="middle">+5V_S</text>
-<text class="v" x="460" y="1604" text-anchor="start">sable y U5</text>
+<text class="n" x="200" y="1412" text-anchor="start">Fusibles. F5 sale por el conector de 4 pines y sigue a F1</text>
+<path class="l" d="M260,1462 l-8,-10 h-55.0 v20 h55.0 Z"/>
+<text class="n" x="224.5" y="1466.5" text-anchor="middle">+5V_F</text>
+<polyline class="w" points="260,1462 290,1462"/>
+<rect class="s" x="290" y="1454" width="50" height="16"/>
+<polyline class="w" points="290,1462 340,1462"/>
+<text class="r" x="315.0" y="1448" text-anchor="middle">F2</text>
+<text class="v" x="315.0" y="1486" text-anchor="middle">3 A</text>
+<polyline class="w" points="340,1462 370,1462"/>
+<path class="l" d="M370,1462 l8,-10 h55.0 v20 h-55.0 Z"/>
+<text class="n" x="405.5" y="1466.5" text-anchor="middle">+5V_T</text>
+<text class="v" x="460" y="1467" text-anchor="start">tira delantera</text>
+<path class="l" d="M260,1520 l-8,-10 h-55.0 v20 h55.0 Z"/>
+<text class="n" x="224.5" y="1524.5" text-anchor="middle">+5V_F</text>
+<polyline class="w" points="260,1520 290,1520"/>
+<rect class="s" x="290" y="1512" width="50" height="16"/>
+<polyline class="w" points="290,1520 340,1520"/>
+<text class="r" x="315.0" y="1506" text-anchor="middle">F3</text>
+<text class="v" x="315.0" y="1544" text-anchor="middle">3 A</text>
+<polyline class="w" points="340,1520 370,1520"/>
+<path class="l" d="M370,1520 l8,-10 h63.199999999999996 v20 h-63.199999999999996 Z"/>
+<text class="n" x="409.6" y="1524.5" text-anchor="middle">+5V_FG</text>
+<text class="v" x="460" y="1525" text-anchor="start">módulo fuego</text>
+<path class="l" d="M260,1578 l-8,-10 h-55.0 v20 h55.0 Z"/>
+<text class="n" x="224.5" y="1582.5" text-anchor="middle">+5V_F</text>
+<polyline class="w" points="260,1578 290,1578"/>
+<rect class="s" x="290" y="1570" width="50" height="16"/>
+<polyline class="w" points="290,1578 340,1578"/>
+<text class="r" x="315.0" y="1564" text-anchor="middle">F4</text>
+<text class="v" x="315.0" y="1602" text-anchor="middle">1 A</text>
+<polyline class="w" points="340,1578 370,1578"/>
+<path class="l" d="M370,1578 l8,-10 h55.0 v20 h-55.0 Z"/>
+<text class="n" x="405.5" y="1582.5" text-anchor="middle">+5V_S</text>
+<text class="v" x="460" y="1583" text-anchor="start">sable y U5</text>
+<path class="l" d="M260,1636 l-8,-10 h-55.0 v20 h55.0 Z"/>
+<text class="n" x="224.5" y="1640.5" text-anchor="middle">+5V_F</text>
+<polyline class="w" points="260,1636 290,1636"/>
+<rect class="s" x="290" y="1628" width="50" height="16"/>
+<polyline class="w" points="290,1636 340,1636"/>
+<text class="r" x="315.0" y="1622" text-anchor="middle">F5</text>
+<text class="v" x="315.0" y="1660" text-anchor="middle">3 A</text>
+<polyline class="w" points="340,1636 370,1636"/>
+<path class="l" d="M370,1636 l8,-10 h55.0 v20 h-55.0 Z"/>
+<text class="n" x="405.5" y="1640.5" text-anchor="middle">+5V_P</text>
+<text class="v" x="460" y="1641" text-anchor="start">a la caja principal</text>
 </svg>

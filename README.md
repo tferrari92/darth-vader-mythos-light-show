@@ -71,9 +71,10 @@ Build the main box first; add the accessory box, and only the effects you want, 
 
 ### Accessory box
 - Arduino Nano (ATmega328P)
-- 3 A, 3 A and 1 A fuses, with holders
+- Three 3 A fuses and one 1 A, with holders
 - One D4184 MOSFET module for the vapor, one for the fan and one for the lightsaber
 - Input connector rated for 10 A
+- Panel connectors with 2, 3, 4 and 6 pins, one of each (see below), plus their plugs
 
 ### Front LED strip
 - [3.28ft/1m 60 Pixel RGBW (Warm White) Led Strip](https://a.aliexpress.com/_m0XdlDt) — the sketch drives the first 55 pixels
@@ -95,6 +96,18 @@ Build the main box first; add the accessory box, and only the effects you want, 
 ## Wiring
 
 The diagrams are in Spanish.
+
+Each box or module takes a single cable, and every connector has a different number of pins, so they
+can't be swapped:
+
+| Cable | Pins |
+|-------|------|
+| Accessory box → main box | 4: +5V, GND, SDA, SCL |
+| Accessory box → fire module | 6: +5V, GND, rear strip data, vapor −, fan −, water sensor |
+| Accessory box → front strip | 3: +5V, GND, data |
+| Accessory box → lightsaber | 2: +, − |
+
+Without the accessory box, the 5 V supply goes to the main box's same 4-pin connector, using only +5V and GND.
 
 **Main box: which wire goes where**
 
