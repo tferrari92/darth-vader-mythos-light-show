@@ -174,6 +174,16 @@ commands stay even when the accessory box isn't there.
    *ATmega328P (Old Bootloader)* processor option.
 3. **Accessory box, if you have it:** the same with [`accessory/accessory.ino`](accessory/accessory.ino).
 
+## Simulator
+
+[`simulator/`](simulator) runs the compiled code of both Nanos in the browser, wired to each other: press the
+remote, see the lamps, strips, vapor and lightsaber, and hear your own MP3s. Use it to try a change to a show
+before flashing it:
+
+```bash
+python3 simulator/build.py --serve
+```
+
 ## Controls
 
 The IR remote maps each track to a routine (timed to the audio). (Button codes are for the bundled NEC remote;
