@@ -38,17 +38,21 @@ a(f'<rect width="{W}" height="{H}" fill="#fff"/><rect class="s" x="20" y="20" wi
 t(45, 58, 'Darth Vader Mythos Light Show: esquema eléctrico', 'big')
 t(45, 80, 'Mismo nombre = mismo cable.')
 
-# ---- U1 Arduino Uno
-box(150, 170, 220, 420, 'U1', 'Arduino Uno'); t(158, 570, 'ATmega328P, 5 V')
-power(150, 230, 550, '5V'); pwr(*lpin(150, 420, 'Enchufe redondo'), '+12V')
-for y, p, n in ((200, 'SDA (A4)', 'SDA'), (235, 'SCL (A5)', 'SCL'), (285, 'D13', 'IR'), (325, 'D3 (RX)', 'MP3_TX'), (365, 'D11 (TX)', 'MP3_RX'),
-                (415, 'D9 ~', 'FAN_B'), (450, 'D10 ~', 'FAN_A'), (500, 'D7', 'HUM'), (540, 'D8', 'SABLE')):
+def fuse(x, y, ref, val, L=50):
+    a(f'<rect class="s" x="{x}" y="{y-8}" width="{L}" height="16"/>'); w((x, y), (x+L, y)); t(x+L/2, y-14, ref, 'r', 'middle'); t(x+L/2, y+24, val, 'v', 'middle')
+
+
+# ---- U1 Arduino Nano
+box(150, 170, 220, 420, 'U1', 'Arduino Nano'); t(158, 575, 'ATmega328P, 5 V')
+power(150, 230, 540, '5V')
+for y, p, n in ((200, 'A4 (SDA)', 'SDA'), (240, 'A5 (SCL)', 'SCL'), (295, 'D2', 'IR'), (335, 'D4', 'MP3_BUSY'), (375, 'D11 (TX)', 'MP3_RX'),
+                (430, 'D9 ~', 'FAN'), (475, 'D7', 'HUM'), (520, 'D6 ~', 'SABLE')):
     net(*rpin(370, y, p), n)
 
 # ---- U2 PCA9685
 box(680, 170, 200, 300, 'U2', 'PCA9685, I²C 0x40')
 net(*lpin(680, 200, 'SDA'), 'SDA', 'l'); net(*lpin(680, 235, 'SCL'), 'SCL', 'l'); power(680, 310, 400)
-t(688, 432, 'OE: sin conectar'); w((760, 470), (760, 500)); t(752, 462, 'V+', 'n', 'middle'); w((760, 500), (740, 500)); net(740, 500, 'V+', 'l'); t(775, 504, 'por la bornera verde')
+t(688, 432, 'OE: sin conectar'); w((760, 470), (760, 500)); t(752, 462, 'V+', 'n', 'middle'); w((760, 500), (740, 500)); net(740, 500, 'V+', 'l'); t(775, 504, 'por la bornera verde. Los CH ya traen 220 Ω')
 t(872, 204, 'CH0–CH3', 'n', 'end'); t(872, 264, 'CH4–CH7', 'n', 'end'); t(872, 324, 'CH8–CH11', 'n', 'end'); t(872, 384, 'CH12–CH15', 'n', 'end')
 for y, s in ((200, 'LA1 adelante izquierda'), (260, 'LA2 atrás izquierda'), (320, 'LA3 atrás derecha'), (380, 'LA4 adelante derecha')):
     w((880, y), (930, y)); a(f'<path class="s" d="M900,{y+8} L910,{y-8}"/>'); t(912, y-10, '4', 'v'); t(938, y+4, s)
@@ -57,7 +61,7 @@ t(938, 408, 'En cada grupo: R, G, B, W')
 # ---- one lamp colour, x16
 a('<rect class="z" x="1160" y="105" width="800" height="445"/><rect class="b" x="1385" y="235" width="300" height="250" stroke-dasharray="9 6"/>')
 t(1180, 130, '<tspan class="r">Un color de una lámpara</tspan>  (se repite 16 veces: 4 lámparas × R, G, B, W)')
-net(1240, 380, 'CHn', 'l'); w((1240, 380), (1290, 380)); res(1290, 380, 'R1–R16', '220 Ω')
+net(1240, 380, 'CHn', 'l'); w((1240, 380), (1290, 380)); w((1290, 380), (1350, 380))
 w((1350, 380), (1405, 380)); res(1405, 380, 'Rb', '', 50); w((1455, 380), (1488, 380))
 a('<path class="p" d="M1488,356 V404"/><circle class="s" cx="1502" cy="380" r="32"/><path class="s" d="M1488,370 L1520,350 M1488,390 L1520,410"/><path class="f" d="M1520,410 l-12,-2 l6,-9 Z"/>')
 w((1520, 410), (1520, 510)); gnd(1520, 510); w((1520, 350), (1520, 312))
@@ -75,51 +79,54 @@ pwr(*rpin(310, 750, '+')); net(*rpin(310, 795, 'S'), 'IR'); gnd(*rpin(310, 840, 
 
 # ---- U4 MP3
 box(680, 640, 220, 230, 'U4', 'DY-SV5W, reproductor MP3')
-net(*lpin(680, 680, 'TXD/IO0'), 'MP3_TX', 'l')
-w((680, 725), (650, 725)); t(688, 729, 'RXD/IO1', 'n'); dot(662, 725); w((662, 725), (662, 738)); a('<rect class="s" x="654" y="738" width="16" height="32"/>'); w((662, 770), (662, 774)); gnd(662, 774); t(648, 768, 'R18  2 kΩ', 'r', 'end'); res(590, 725, 'R17  1 kΩ', ''); w((590, 725), (560, 725)); net(560, 725, 'MP3_RX', 'l')
+net(*lpin(680, 680, 'BUSY'), 'MP3_BUSY', 'l')
+w((680, 725), (650, 725)); t(688, 729, 'RXD/IO1', 'n'); dot(662, 725); w((662, 725), (662, 738)); a('<rect class="s" x="654" y="738" width="16" height="32"/>'); w((662, 770), (662, 774)); gnd(662, 774); t(648, 768, 'R2  2 kΩ', 'r', 'end'); res(590, 725, 'R1  1 kΩ', ''); w((590, 725), (560, 725)); net(560, 725, 'MP3_RX', 'l')
 pwr(*lpin(680, 850, '+5V', 80)); gnd(*lpin(680, 805, 'GND', 18))
 t(890, 760, 'CON3 = ON', 'n', 'end'); t(890, 778, 'CON1, CON2 = OFF', 'n', 'end')
-w((900, 690), (960, 690)); t(892, 694, 'Auxiliar', 'n', 'end'); a('<path class="s" d="M960,676 h14 l20,-16 v60 l-20,-16 h-14 Z"/>'); t(1004, 694, '<tspan class="r">LS1</tspan>  Parlante con amplificador')
+w((900, 690), (960, 690)); t(892, 694, 'Auxiliar', 'n', 'end'); a('<path class="s" d="M960,676 h14 l20,-16 v60 l-20,-16 h-14 Z"/>'); t(1004, 694, '<tspan class="r">LS1</tspan>  Parlante')
 
 # ---- supplies
 def supply(x, y, ref, name, n):
     box(x, y, 150, 90, ref, name); xx, yy = rpin(x+150, y+25, '+'); pwr(xx, yy, n); gnd(*rpin(x+150, y+65, '−'))
-supply(1240, 640, 'PS1', 'Fuente de 4,5 V, 1 A', 'V+'); supply(1500, 640, 'PS2', 'Fuente de 5 V, 10 A', '+5V_10A'); supply(1750, 640, 'PS3', 'Fuente de 12 V', '+12V')
-t(1240, 778, 'El +5V sale del pin 5V de U1. Los + de las fuentes nunca se unen entre sí.', 'n')
-t(1240, 802, 'Todos los GND van unidos. PS2 alimenta solo la tira y el humidificador.')
-t(1240, 826, 'PS3 alimenta solo a U1. El USB queda para programar.')
+box(1180, 640, 130, 110, 'PS1', 'Fuente de 5 V, 10 A'); xx, yy = rpin(1310, 675, '+', 30); gnd(*rpin(1310, 720, '−', 30))
+w((1340, 675), (1400, 675)); dot(1400, 675); w((1400, 675), (1400, 663)); pwr(1400, 663, '+5V_F'); w((1400, 675), (1430, 675)); fuse(1430, 675, 'F1', '2 A'); w((1480, 675), (1560, 675)); dot(1560, 675); pwr(1560, 675)
+w((1560, 675), (1620, 675)); a('<path class="f" d="M1620,661 V689 L1646,675 Z"/><path class="p" d="M1646,659 V691 M1646,659 h7 v6 M1646,691 h-7 v-6"/>'); w((1646, 675), (1740, 675)); pwr(1740, 675, 'V+')
+t(1633, 645, 'D1', 'r', 'middle'); t(1633, 712, '1N5822 (Schottky)', 'v', 'middle')
+t(1180, 800, '+5V_F: directo de la fuente. +5V: caja principal, después del fusible. V+: lámparas, unos 4,6 V.', 'n')
+t(1180, 824, 'Cada caja lleva su fusible. Todos los GND van unidos. El USB es para programar, con la fuente prendida.')
 
 # ---- optional
 a('<rect class="z" x="45" y="925" width="1910" height="530"/>'); t(65, 952, '<tspan class="r">Opcionales</tspan>  (flags ENABLE_… en master.ino)')
 # strip
 box(200, 1010, 150, 170, 'U5', 'Digispark ATtiny85, I²C 0x23')
-net(*lpin(200, 1035, 'P0 SDA'), 'SDA', 'l'); net(*lpin(200, 1070, 'P2 SCL'), 'SCL', 'l'); power(200, 1125, 1160, '5V', s=30)
-w((350, 1070), (390, 1070)); t(342, 1074, 'P3', 'n', 'end'); res(390, 1070, 'R19', '330 Ω'); w((450, 1070), (640, 1070))
+net(*lpin(200, 1035, 'P0 SDA'), 'SDA', 'l'); net(*lpin(200, 1070, 'P2 SCL'), 'SCL', 'l'); pwr(*lpin(200, 1125, '5V', 30), '+5V_T'); gnd(*lpin(200, 1160, 'GND', 30))
+w((350, 1070), (390, 1070)); t(342, 1074, 'P1', 'n', 'end'); res(390, 1070, 'R3', '330 Ω'); w((450, 1070), (640, 1070))
 box(640, 1035, 190, 160, 'LED1', 'Tira RGBW de 5 V, 55 LED')
 t(648, 1074, 'DIN', 'n'); t(648, 1134, '5V', 'n'); t(648, 1174, 'GND', 'n')
-w((640, 1130), (520, 1130)); w((640, 1170), (540, 1170)); pwr(520, 1130, '+5V_10A'); gnd(540, 1170)
+w((640, 1130), (520, 1130)); w((640, 1170), (540, 1170)); pwr(520, 1130, '+5V_T'); gnd(540, 1170)
 w((590, 1130), (590, 1145)); w((590, 1155), (590, 1170)); dot(590, 1130); dot(590, 1170)
 a('<path class="p" d="M577,1145 H603 M577,1159 Q590,1151 603,1159"/>'); t(571, 1148, '+', 'r', 'middle')
 t(560, 1222, '<tspan class="r">C1</tspan>  1000 µF, 10 V o más')
 # fan
 box(1010, 1010, 150, 170, 'U6', 'L9110, ventilador')
-net(*lpin(1010, 1035, 'INA'), 'FAN_A', 'l'); net(*lpin(1010, 1070, 'INB'), 'FAN_B', 'l'); power(1010, 1125, 1160, s=30)
+net(*lpin(1010, 1035, 'INB'), 'FAN', 'l'); gnd(*lpin(1010, 1070, 'INA', 60)); pwr(*lpin(1010, 1130, 'VCC', 30), '+5V_H'); gnd(*lpin(1010, 1160, 'GND', 30))
 w((1160, 1050), (1230, 1050), (1230, 1068)); w((1160, 1140), (1230, 1140), (1230, 1112)); a('<circle class="s" cx="1230" cy="1090" r="22"/>'); t(1230, 1096, 'M', 'big', 'middle')
 t(1262, 1086, 'M1', 'r'); t(1262, 1103, 'Ventilador')
-# relays
-def relay(x, y, ref, name, sig):
-    box(x, y, 210, 150, ref, name); net(*lpin(x, y+25, 'S'), sig, 'l'); power(x, y+80, y+120, '+', '−', s=30)
-    for yy, n in ((y+30, 'NO'), (y+75, 'COM'), (y+120, 'NC')): t(x+202, yy+4, n, 'n', 'end')
-    a(f'<path class="p" d="M{x+165},{y+75} L{x+130},{y+38}"/><circle class="d" cx="{x+165}" cy="{y+75}" r="3.8"/><circle class="s" cx="{x+128}" cy="{y+34}" r="4"/>')
-relay(200, 1275, 'K1', 'Relé KY-019 (humidificador)', 'HUM')
-w((410, 1350), (450, 1350)); pwr(450, 1350, '+5V_10A'); w((410, 1305), (520, 1305))
-box(520, 1285, 130, 90, 'HU1', 'Humidificador, 5 V'); t(528, 1309, '+', 'n'); t(528, 1359, '−', 'n'); w((520, 1355), (495, 1355)); gnd(495, 1355)
-relay(1010, 1275, 'K2', 'Relé KY-019 (sable)', 'SABLE')
-w((1220, 1350), (1260, 1350)); pwr(1260, 1350, '+3V'); t(1285, 1354, 'de una fuente de 3 V; su − va a GND')
-w((1220, 1305), (1440, 1305)); a('<path class="f" d="M1440,1291 V1319 L1464,1305 Z"/><path class="p" d="M1464,1290 V1320"/>'); w((1464, 1305), (1520, 1305)); gnd(1520, 1305)
-t(1420, 1280, '<tspan class="r">LED2</tspan>  Filamento de 3 V')
-t(1500, 1050, 'K1 y K2 prenden con nivel alto (HIGH).', 'n')
-t(1500, 1096, 'El LED del humo de la lista de materiales'); t(1500, 1113, 'no tiene pin en el firmware: no está dibujado.')
+# fuses of each box
+t(1500, 1000, 'Fusible de cada caja', 'n')
+for i, (ref, val, n, what) in enumerate((('F2', '3 A', '+5V_T', 'tira'), ('F3', '3 A', '+5V_H', 'humo'), ('F4', '1 A', '+5V_S', 'sable'))):
+    y = 1050 + 62*i; net(1560, y, '+5V_F', 'l'); w((1560, y), (1590, y)); fuse(1590, y, ref, val); w((1640, y), (1670, y)); net(1670, y, n); t(1750, y+5, what)
+# MOSFET modules: low-side switch
+def mosfet(x, y, ref, name, sig, v):
+    box(x, y, 210, 150, ref, name); net(*lpin(x, y+25, 'TRIG'), sig, 'l'); gnd(*lpin(x, y+55, 'GND', 60)); pwr(*lpin(x, y+115, 'VIN+', 30), v); gnd(*lpin(x, y+138, 'VIN−', 30))
+    w((x+210, y+30), (x+250, y+30)); w((x+210, y+100), (x+250, y+100)); t(x+202, y+34, 'OUT+', 'n', 'end'); t(x+202, y+104, 'OUT−', 'n', 'end')
+mosfet(200, 1275, 'Q17', 'Módulo MOSFET D4184', 'HUM', '+5V_H')
+box(520, 1285, 150, 110, 'HU1', 'Humidificador, 5 V'); t(528, 1309, '+', 'n'); t(528, 1379, '−', 'n'); w((450, 1305), (520, 1305)); w((450, 1375), (520, 1375))
+t(520, 1420, 'Su − va a OUT−, nunca a GND.')
+mosfet(1010, 1275, 'Q18', 'Módulo MOSFET D4184', 'SABLE', '+5V_S')
+res(1260, 1305, 'R4', 'a calcular'); w((1320, 1305), (1400, 1305), (1400, 1326)); a('<path class="f" d="M1386,1326 H1414 L1400,1350 Z"/><path class="p" d="M1385,1350 H1415"/>'); w((1400, 1350), (1400, 1375), (1260, 1375))
+t(1430, 1342, '<tspan class="r">LED2</tspan>  Filamento de 3 V'); t(1430, 1378, 'R4 es obligatoria. Sale de medir cuánta corriente'); t(1430, 1395, 'toma hoy el filamento con su fuente de 3 V.')
+t(1500, 1250, 'El LED del humo de la lista de materiales no tiene'); t(1500, 1267, 'pin en el firmware: no está dibujado.')
 
 SVG = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="ti">
 <title id="ti">Esquema eléctrico de Darth Vader Mythos Light Show</title>

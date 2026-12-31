@@ -4,6 +4,7 @@
 #include <MultiRGBWLeds.h>
 #include "DYPlayerArduino.h"
 #include "IRremote.h"
+#include <setjmp.h>
 
 // ============================================================
 //  FEATURE FLAGS
@@ -26,19 +27,23 @@
 #define ENABLE_SMOKE 0 // Humidifier + fan
 #endif
 #ifndef ENABLE_LIGHTSABER
-#define ENABLE_LIGHTSABER 0 // Lightsaber relay
+#define ENABLE_LIGHTSABER 0 // Lightsaber
 #endif
 
 // RGBW lamps -- the MultiRGBWLeds library owns the PCA9685 (default 0x40).
 MultiRGBWLeds leds;
 
 // MP3 Player -- always required for audio
-SoftwareSerial mySerial(3, 11); // RX, TX (MP3 Player)
+// Only TX is wired. Pin 3 is the RX that SoftwareSerial insists on: leave it empty.
+SoftwareSerial mySerial(3, 11); // RX (unused), TX (MP3 Player RXD, through 1k/2k)
+const int busyPin = 4;          // MP3 Player BUSY
+const int busyPlaying = LOW;    // BUSY level while a track is playing
 const int volume = 25;          // Volume level
 DY::Player player(&mySerial);
 
 // IR Receiver -- always required
-const int receiver = 13;          // Signal Pin of IR receiver to Arduino Digital Pin 13
+// Not pin 13: on the Nano its on-board LED loads the pin and garbles the signal.
+const int receiver = 2;           // Signal pin of the IR receiver
 IRrecv irrecv(receiver);          // Create instance of 'irrecv'
 bool ambientOn = false;               // Power button toggles the static ambient scene
 unsigned long lastPressMs = 0;        // millis() of the last accepted IR press
@@ -53,16 +58,94 @@ const unsigned long keepAliveCheckMs = 1000; // how often to re-check play state
 // ATtiny I2C Slave Address (front strip)
 #define slaveAddress 0x23
 
-// Relay (Humidifier) -- smoke
-const int humedifierRelay = 7;
+// Humidifier (MOSFET module) -- smoke
+const int humidifierPin = 7;
 
-// Relay (Lightsaber)
-const int lighsaberRelay = 8;
+// Fan (L9110) -- smoke. This pin goes to INB; INA is wired to GND.
+const int fanPin = 9;
+const int fanSpeed = 120; // 0 to 255
 
-// Fan -- smoke
-const int fanInA = 9;
-const int fanInB = 10;
-const int speed = 120;
+// Lightsaber (MOSFET module). Needs a PWM pin that no timer steals: 5 or 6.
+const int saberPin = 6;
+const uint8_t saberStepMs = 2; // 255 steps, so about half a second to ignite
+uint8_t saberLevel = 0;
+uint8_t saberTarget = 0;
+
+// ------------------------------------------------------------
+//  Interruptible shows
+//  The shows are long chains of delays and fades. delay() (and the
+//  lamp library's crossFade) call yield() while they wait, so that is
+//  where the remote gets read. When a button is pressed, longjmp()
+//  leaves the show right there and goes back to runShow().
+// ------------------------------------------------------------
+typedef void (*ShowFunction)();
+jmp_buf showExit;
+bool showRunning = false;
+uint32_t pendingButton = 0; // button that interrupted a show
+
+const uint32_t BTN_POWER = 0xBA45FF00;
+const uint32_t BTN_STOP = 0xB847FF00; // FUNC/STOP
+const uint32_t BTN_1 = 0xF30CFF00;
+const uint32_t BTN_2 = 0xE718FF00;
+const uint32_t BTN_3 = 0xA15EFF00;
+const uint32_t BTN_4 = 0xF708FF00;
+const uint32_t BTN_5 = 0xE31CFF00;
+
+// Returns the button just pressed, or 0.
+uint32_t readButton()
+{
+    if (!irrecv.decode())
+        return 0;
+
+    unsigned long now = millis();
+    uint32_t code = irrecv.decodedIRData.decodedRawData;
+    bool isRepeat = irrecv.decodedIRData.flags & IRDATA_FLAGS_IS_REPEAT;
+    irrecv.resume(); // Receive the next value
+
+    // Guardrail: ignore NEC repeat frames (button held) and any press within
+    // the debounce window. Stops one physical press being read twice, which
+    // made the Power toggle flicker on/off.
+    if (isRepeat || code == 0 || (now - lastPressMs) < debounceMs)
+        return 0;
+    lastPressMs = now;
+
+    Serial.print("Button HEX: 0x");
+    Serial.println(code, HEX);
+    return code;
+}
+
+bool isMappedButton(uint32_t code)
+{
+    return code == BTN_POWER || code == BTN_STOP || code == BTN_1 || code == BTN_2 ||
+           code == BTN_3 || code == BTN_4 || code == BTN_5;
+}
+
+// Moves the saber one step towards its target. Never blocks.
+void saberTick()
+{
+#if ENABLE_LIGHTSABER
+    static unsigned long lastStepMs = 0;
+    if (saberLevel == saberTarget || millis() - lastStepMs < saberStepMs)
+        return;
+    lastStepMs = millis();
+    saberLevel += (saberLevel < saberTarget) ? 1 : -1;
+    analogWrite(saberPin, saberLevel);
+#endif
+}
+
+// Called by the Arduino core over and over while delay() waits.
+void yield()
+{
+    saberTick();
+    if (!showRunning)
+        return;
+    uint32_t button = readButton();
+    if (isMappedButton(button))
+    {
+        pendingButton = button;
+        longjmp(showExit, 1);
+    }
+}
 
 // ------------------------------------------------------------
 //  Optional-hardware wrappers
@@ -70,70 +153,59 @@ const int speed = 120;
 //  functions below stay readable and the #if guards live here.
 // ------------------------------------------------------------
 
-// Send a command to the ATtiny front-strip slave.
-// The original protocol included a 500ms settle delay that the
-// show timings are tuned around -- we keep it even when the strip
-// is disabled so the lamp choreography stays in sync with the audio.
-void frontStripSend(uint16_t command)
+// Write a command to the ATtiny front-strip slave. If the strip isn't plugged in
+// nobody answers, and the show just goes on without it.
+void frontStripWrite(uint16_t command)
 {
 #if ENABLE_FRONT_STRIP
     Wire.beginTransmission(slaveAddress);
     Wire.write(highByte(command));
     Wire.write(lowByte(command));
-    Wire.endTransmission();
-    Serial.print("Sent command: 0x");
+    if (Wire.endTransmission() == 0)
+        Serial.print("Sent command: 0x");
+    else
+        Serial.print("Front strip not answering. Command: 0x");
     Serial.println(command, HEX);
-
-    delay(500); // Allow time for the slave to process
-
-    // Request confirmation from ATtiny
-    Wire.requestFrom(slaveAddress, 1);
-    if (Wire.available())
-    {
-        byte confirmation = Wire.read();
-        Serial.print("Confirmation: 0x");
-        Serial.println(confirmation, HEX);
-    }
 #else
     (void)command;
-    delay(500); // Keep choreography in sync with the audio
 #endif
+}
+
+// The original protocol included a 500ms settle delay that the
+// show timings are tuned around -- we keep it even when the strip
+// is disabled so the lamp choreography stays in sync with the audio.
+void frontStripSend(uint16_t command)
+{
+    frontStripWrite(command);
+    delay(500);
 }
 
 // Smoke = humidifier + fan, switched on/off together.
 void smokeOn()
 {
 #if ENABLE_SMOKE
-    // Turn fan ON
-    analogWrite(fanInA, speed); // PWM Speed. 255 is full speed
-    digitalWrite(fanInB, LOW);  // Direction
-    // Activate humidifier
-    digitalWrite(humedifierRelay, HIGH);
+    analogWrite(fanPin, fanSpeed);
+    digitalWrite(humidifierPin, HIGH);
 #endif
 }
 
 void smokeOff()
 {
 #if ENABLE_SMOKE
-    digitalWrite(humedifierRelay, LOW);
-    // Turn fan OFF
-    digitalWrite(fanInA, LOW);
-    digitalWrite(fanInB, LOW);
+    digitalWrite(humidifierPin, LOW);
+    digitalWrite(fanPin, LOW);
 #endif
 }
 
+// The saber fades in and out by itself, see saberTick().
 void saberOn()
 {
-#if ENABLE_LIGHTSABER
-    digitalWrite(lighsaberRelay, HIGH);
-#endif
+    saberTarget = 255;
 }
 
 void saberOff()
 {
-#if ENABLE_LIGHTSABER
-    digitalWrite(lighsaberRelay, LOW);
-#endif
+    saberTarget = 0;
 }
 
 // ------------------------------------------------------------
@@ -182,7 +254,10 @@ void setup()
 
     // MP3 Player
     player.begin();
+    mySerial.stopListening(); // nothing is wired to RX
     player.setVolume(volume);
+
+    pinMode(busyPin, INPUT);
 
     // IR Receiver
     irrecv.enableIRIn(); // Start the receiver
@@ -194,35 +269,15 @@ void setup()
     const uint8_t frontRight[4] = {12, 13, 14, 15};
     const uint8_t backRight[4] = {8, 9, 10, 11};
     leds.begin(backLeft, frontLeft, frontRight, backRight);
+    Wire.setWireTimeout(3000, true); // never hang if a cable comes loose
 
 #if ENABLE_SMOKE
-    // Relay (Humidifier) + Fan
-    pinMode(humedifierRelay, OUTPUT);
-    pinMode(fanInA, OUTPUT);
-    pinMode(fanInB, OUTPUT);
+    pinMode(humidifierPin, OUTPUT);
+    pinMode(fanPin, OUTPUT);
 #endif
 
 #if ENABLE_LIGHTSABER
-    // Relay (Lightsaber)
-    pinMode(lighsaberRelay, OUTPUT);
-#endif
-
-#if ENABLE_FRONT_STRIP
-    // Check if ATtiny slave is available. Keep retrying until it is found.
-    while (true)
-    {
-        Wire.beginTransmission(slaveAddress);
-        byte busStatus = Wire.endTransmission();
-
-        if (busStatus == 0)
-        {
-            Serial.println("Slave found.");
-            break; // Exit the loop and continue execution
-        }
-
-        Serial.println("Slave not found. Retrying...");
-        delay(1000); // Wait 1 second before retrying
-    }
+    pinMode(saberPin, OUTPUT);
 #endif
 
     // Power-on default: rig rests in the ambient scene.
@@ -230,116 +285,117 @@ void setup()
     setAmbient();
 }
 
+// Runs a show from start to finish, or until a button is pressed.
+void runShow(uint8_t track, ShowFunction show)
+{
+    if (setjmp(showExit) == 0)
+    {
+        showRunning = true;
+        player.playSpecified(track);
+        show();
+        returnToAmbient();
+        showRunning = false;
+    }
+    else
+    {
+        // A button was pressed: yield() jumped back here.
+        showRunning = false;
+        stopEverything();
+    }
+}
+
+void stopEverything()
+{
+    Serial.println("Stop");
+    player.stop();
+    smokeOff();
+    saberOff();
+    frontStripWrite(0xCCCC);
+    leds.resetAllPositions();
+}
+
 void loop()
 {
+    saberTick();
+
     // Keep the audio amp awake. If nothing is playing, (re)start the looping
-    // keep-alive tone. Throttled so we don't spam the DFPlayer over serial.
+    // keep-alive tone. Throttled so we don't spam the player over serial.
     unsigned long tNow = millis();
-    if (tNow - lastKeepAliveMs >= keepAliveCheckMs)
+    if (pendingButton == 0 && tNow - lastKeepAliveMs >= keepAliveCheckMs)
     {
         lastKeepAliveMs = tNow;
-        if (player.checkPlayState() == DY::PlayState::Stopped)
+        if (digitalRead(busyPin) != busyPlaying)
         {
             player.playSpecified(keepAliveTrack);
         }
     }
 
-    if (irrecv.decode())
-    { // Have we received an IR signal?
-        unsigned long now = millis();
-        uint32_t code = irrecv.decodedIRData.decodedRawData;
-        bool isRepeat = irrecv.decodedIRData.flags & IRDATA_FLAGS_IS_REPEAT;
+    // OTHER BUTTON HEX CODES:
+    // VOL+               0xB946FF00
+    // |<< (Rewind)       0xBB44FF00
+    // >|| (Play/Pause)   0xBF40FF00
+    // >>| (Fast Forward) 0xBC43FF00
+    // Arrow Down         0xF807FF00
+    // VOL-               0xEA15FF00
+    // Arrow Up           0xF609FF00
+    // 0                  0xE916FF00
+    // EQ                 0xE619FF00
+    // ST/REPT            0xF20DFF00
+    // 6                  0xA55AFF00
+    // 7                  0xBD42FF00
+    // 8                  0xAD52FF00
+    // 9                  0xB54AFF00
 
-        // Guardrail: ignore NEC repeat frames (button held) and any press within
-        // the debounce window. Stops one physical press being read twice, which
-        // made the Power toggle flicker on/off.
-        if (isRepeat || code == 0 || (now - lastPressMs) < debounceMs)
+    bool interrupted = pendingButton != 0;
+    uint32_t button = interrupted ? pendingButton : readButton();
+    pendingButton = 0;
+
+    switch (button)
+    {
+    case BTN_POWER: // toggle static ambient scene (no audio, no animation)
+        ambientOn = interrupted || !ambientOn; // during a show: stop it and rest
+        if (ambientOn)
         {
-            irrecv.resume();
-            return;
+            Serial.println("Ambient ON");
+            setAmbient();
         }
-        lastPressMs = now;
-
-        Serial.print("Button HEX: 0x");
-        Serial.println(code, HEX);
-
-        switch (code)
+        else
         {
-
-            // BUTTON HEX CODES:
-            // Power              0xBA45FF00
-            // VOL+               0xB946FF00
-            // FUNC/STOP          0xB847FF00
-            // |<< (Rewind)       0xBB44FF00
-            // >|| (Play/Pause)   0xBF40FF00
-            // >>| (Fast Forward) 0xBC43FF00
-            // Arrow Down         0xF807FF00
-            // VOL-               0xEA15FF00
-            // Arrow Up           0xF609FF00
-            // 0                  0xE916FF00
-            // EQ                 0xE619FF00
-            // ST/REPT            0xF20DFF00
-            // 1                  0xF30CFF00
-            // 2                  0xE718FF00
-            // 3                  0xA15EFF00
-            // 4                  0xF708FF00
-            // 5                  0xE31CFF00
-            // 6                  0xA55AFF00
-            // 7                  0xBD42FF00
-            // 8                  0xAD52FF00
-            // 9                  0xB54AFF00
-
-        case 0xBA45FF00: // Power button -- toggle static ambient scene (no audio, no animation)
-            ambientOn = !ambientOn;
-            if (ambientOn)
-            {
-                Serial.println("Ambient ON");
-                setAmbient();
-            }
-            else
-            {
-                Serial.println("Ambient OFF");
-                leds.resetAllPositions();
-            }
-            break;
-
-        case 0xF30CFF00: // Button 1 pressed
-            Serial.println("Playing: 'I Did - Original'");
-            player.playSpecified(1);
-            iDidOriginal();
-            returnToAmbient();
-            break;
-
-        case 0xE718FF00: // Button 2 pressed
-            Serial.println("Playing: 'I Did - Cumbia'");
-            player.playSpecified(2);
-            iDidCumbia();
-            returnToAmbient();
-            break;
-
-        case 0xA15EFF00: // Button 3 pressed
-            Serial.println("Playing: 'I Did - Lofi'");
-            player.playSpecified(3);
-            iDidLofi();
-            returnToAmbient();
-            break;
-
-        case 0xF708FF00: // Button 4 pressed
-            Serial.println("Playing: 'I Did - Metal'");
-            player.playSpecified(4);
-            iDidMetal();
-            returnToAmbient();
-            break;
-
-        case 0xE31CFF00: // Button 5 pressed
-            Serial.println("Playing: 'For Whom The Bell Tolls'");
-            player.playSpecified(5);
-            forWhomTheBellTolls();
-            returnToAmbient();
-            break;
+            Serial.println("Ambient OFF");
+            leds.resetAllPositions();
         }
+        break;
 
-        irrecv.resume(); // Receive the next value
+    case BTN_STOP: // stop show and music, back to the ambient scene
+        if (!interrupted)
+            stopEverything();
+        setAmbient();
+        break;
+
+    case BTN_1:
+        Serial.println("Playing: 'I Did - Original'");
+        runShow(1, iDidOriginal);
+        break;
+
+    case BTN_2:
+        Serial.println("Playing: 'I Did - Cumbia'");
+        runShow(2, iDidCumbia);
+        break;
+
+    case BTN_3:
+        Serial.println("Playing: 'I Did - Lofi'");
+        runShow(3, iDidLofi);
+        break;
+
+    case BTN_4:
+        Serial.println("Playing: 'I Did - Metal'");
+        runShow(4, iDidMetal);
+        break;
+
+    case BTN_5:
+        Serial.println("Playing: 'For Whom The Bell Tolls'");
+        runShow(5, forWhomTheBellTolls);
+        break;
     }
 }
 
